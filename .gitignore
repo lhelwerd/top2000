@@ -3,6 +3,7 @@
 *.json
 !package*.json
 !schema/*.json
+!srv/messages.json
 !tsconfig.json
 top2000-*.html
 top2000-app.zip

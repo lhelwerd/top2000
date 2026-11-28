@@ -2,7 +2,7 @@ import * as d3 from "d3";
 import changelog from "../../CHANGELOG.md";
 
 export default class Changelog {
-    constructor(locale) {
+    constructor({ locale }) {
         this.locale = locale;
     }
 

@@ -1,14 +1,13 @@
 import * as d3 from "d3";
-import Data from "../data.js";
 import Upload from "../modal/upload.js";
 
 const ANCHOR_SELECTOR = /^#[a-z][-a-z0-9_:.]*$/;
 
 export default class Tabs {
-    constructor(locale, data, state, search, scroll, charts) {
-        this.locale = locale;
-        this.data = data;
+    constructor(state, search, scroll, charts) {
         this.state = state;
+        this.locale = this.state.locale;
+        this.data = this.state.data;
 
         this.search = search;
         this.scroll = scroll;
@@ -130,6 +129,17 @@ export default class Tabs {
         return String.fromCodePoint(year < this.data.year ? 0x1f519 : 0x1f51c);
     }
 
+    getYearTitle(year) {
+        const latestYear = this.data.latest_year || this.data.year;
+        if (year === latestYear) {
+            return "year-latest";
+        }
+        if (year === this.data.year) {
+            return "year-current";
+        }
+        return year < this.data.year ? "year-previous" : "year-next";
+    }
+
     updateActive() {
         this.setActive();
         const activeItem = this.list.select("li.is-active");
@@ -174,28 +184,22 @@ export default class Tabs {
         }
     }
 
-    enable(load, yearData) {
+    enable(load, fetch) {
         const latestYear = this.data.latest_year || this.data.year;
         const years = this.data.old_data_available ?
             [...new Array(latestYear - this.data.first_year + 1).keys()] :
             [latestYear - this.data.first_year];
         const loadYear = async (d, hash) => {
-            if (d === this.data.year) {
+            const data = await fetch(d);
+            if (data.year === this.data.year) {
                 this.scroll.scrollYearHash(d, hash);
             }
-            else if (yearData[d]) {
-                load(new Data(yearData[d], this.locale)).enable(load, yearData);
-            }
-            else if (d === latestYear) {
-                load().enable(load, yearData);
+            else if (data.year === latestYear) {
+                load().enable(load, fetch);
                 this.scroll.scrollYearHash(d, hash);
             }
             else {
-                const data = await import(
-                    /* webpackInclude: /output-\d\d\d\d\.json$/ */
-                    `@output/output-${d}.json`
-                );
-                load(new Data(data.default, this.locale)).enable(load, yearData);
+                load(data).enable(load, fetch);
                 this.scroll.scrollYearHash(d, hash);
             }
         };
@@ -205,6 +209,7 @@ export default class Tabs {
             this.tabs.set(year, {
                 icon: d => this.selectYearIcon(d),
                 text: `${year}`,
+                title: this.locale.message("tabs-title", this.getYearTitle(year), null),
                 container: ".main",
                 year: true,
                 scroll: loadYear,
@@ -213,7 +218,7 @@ export default class Tabs {
             });
         }
 
-        const upload = new Upload(this.data, this.locale, load, yearData);
+        const upload = new Upload(this.locale, this.state, load, fetch);
         upload.createModal();
 
         this.tabs.set("charts", {
@@ -250,22 +255,44 @@ export default class Tabs {
         });
         this.tabs.set("search", {
             icon: () => String.fromCodePoint(0x1f50e),
+            text: "",
             container: "#search",
             activate: (d) => this.search.open(() => this.closeActive(d))
         });
         this.tabs.set("upload", {
             icon: () => String.fromCodePoint(0x1f4e4),
+            text: "",
             container: "#upload",
             activate: (d) => upload.open(() => this.closeActive(d))
         });
         this.tabs.set("theme", {
             icon: () => this.state.theme === "dark" ? "\u2600\ufe0f" :
                 String.fromCodePoint(0x1f319),
+            text: "",
+            title: this.locale.message("tabs-title",
+                this.state.theme === "light" ? "theme-dark" : "theme-light"
+            ),
             container: "#container",
             activate: (d) => {
                 this.state.theme = this.state.theme === "light" ? "dark" : "light";
                 d3.select("html").attr("data-theme", this.state.theme);
                 this.closeActive(d);
+            }
+        });
+        this.tabs.set("language", {
+            icon: () => this.locale.code === "nl" ?
+                `${String.fromCodePoint(0x1f1f3)}${String.fromCodePoint(0x1f1f1)}` :
+                `${String.fromCodePoint(0x1f1ec)}${String.fromCodePoint(0x1f1e7)}`,
+            text: "",
+            title: this.locale.message("tabs-title",
+                this.locale.code === "nl" ? "language-en" : "language-nl"
+            ),
+            container: "#container",
+            activate: (d) => {
+                this.locale.code = this.locale.code === "nl" ? "en" : "nl";
+                d3.select("html").attr("lang", this.locale.code);
+                this.closeActive(d);
+                load(this.data).enable(load, fetch);
             }
         });
 
@@ -274,15 +301,25 @@ export default class Tabs {
             .join("li");
         const tabLinks = items.append("a")
             .attr("href", d => `#/${d}`)
-            .attr("title", d => this.tabs.get(d).text || null);
+            .attr("title", d => this.tabs.get(d).title ||
+                this.locale.message("tabs-title", d, this.tabs.get(d).text || null)
+            );
         tabLinks.append("span")
             .classed("icon", true)
             .text(d => this.tabs.get(d).icon(d));
         tabLinks.append("span")
             .classed("is-hidden-tablet-only is-hidden-fullhd-only", true)
-            .text(d => `\u00a0${this.tabs.get(d).text || ""}`);
+            .text(d => `\u00a0${this.getTabText(d)}`);
 
         this.updateActive();
         d3.select(globalThis).on("hashchange", () => this.updateActive());
+    }
+
+    getTabText(d) {
+        const text = this.tabs.get(d).text;
+        if (text === "") {
+            return "";
+        }
+        return this.locale.message("tabs-text", d, text);
     }
 }

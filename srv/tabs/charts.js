@@ -6,15 +6,14 @@ const stroke = d3.scaleOrdinal(d3.schemeTableau10);
 const cycle = stroke.range().length;
 
 export default class Charts {
-    constructor(locale, data, format) {
+    constructor({ locale, data }, format) {
         this.locale = locale;
         this.data = data;
         this.format = format;
 
         this.sources = [
             {
-                id: "max_artist",
-                name: "Artiesten met meeste nummers",
+                id: "max-artist",
                 type: "bar",
                 source: () => d3.sort(Object.keys(data.artists),
                     d => -data.artists[d].length
@@ -26,8 +25,7 @@ export default class Charts {
                 yFormat: y => y
             },
             {
-                id: "artist_collab",
-                name: "Meeste samenwerkingen",
+                id: "artist-collab",
                 type: "bar",
                 source: () => d3.sort(Object.keys(data.artists),
                     d => -this.countCollabs(d)
@@ -38,8 +36,7 @@ export default class Charts {
                 x: d => this.getArtistName(d)
             },
             {
-                id: "artist_name",
-                name: "Langste artiestennamen",
+                id: "artist-name",
                 type: "bar",
                 swap: true,
                 source: () => d3.sort(Object.keys(data.artists),
@@ -55,7 +52,6 @@ export default class Charts {
             },
             {
                 id: "new",
-                name: "Hoogste binnenkomers",
                 type: "bar",
                 swap: true,
                 source: () => {
@@ -75,7 +71,6 @@ export default class Charts {
             },
             {
                 id: "rise",
-                name: "Sterkste stijgers",
                 type: "bar",
                 swap: true,
                 source: () => d3.sort(d3.zip(data.positions, data.tracks),
@@ -91,7 +86,6 @@ export default class Charts {
             },
             {
                 id: "extra500",
-                name: "Doorbraak uit De Extra 500",
                 type: "bar",
                 swap: true,
                 enabled: () => d3.some(data.tracks, d => d[data.year - 1] > EXPECTED_POSITIONS),
@@ -107,7 +101,6 @@ export default class Charts {
             },
             {
                 id: "fall",
-                name: "Sterkste dalers",
                 type: "bar",
                 swap: true,
                 source: () => d3.sort(d3.zip(data.positions, data.tracks),
@@ -122,7 +115,6 @@ export default class Charts {
             },
             {
                 id: "return",
-                name: "Terugkerende nummers",
                 type: "bar",
                 swap: true,
                 source: () => d3.sort(d3.map(d3.zip(data.positions, data.tracks), p => {
@@ -144,7 +136,6 @@ export default class Charts {
             },
             {
                 id: "old",
-                name: "Oudste nummers",
                 type: "bar",
                 swap: true,
                 source: () => d3.sort(d3.zip(data.positions, data.tracks),
@@ -157,8 +148,7 @@ export default class Charts {
                 yFormat: y => y
             },
             {
-                id: "old_new",
-                name: "Oudste binnenkomers",
+                id: "old-new",
                 type: "bar",
                 swap: true,
                 source: () => d3.sort(d3.filter(d3.zip(data.positions, data.tracks),
@@ -176,8 +166,7 @@ export default class Charts {
                 type: "divider"
             },
             {
-                id: "long_title",
-                name: "Langste titels",
+                id: "long-title",
                 type: "bar",
                 swap: true,
                 source: () => d3.sort(d3.zip(data.positions, data.tracks),
@@ -193,8 +182,7 @@ export default class Charts {
                 enabled: () => data.tracks[0].timestamp
             },
             {
-                id: "long_track",
-                name: "Langste nummers",
+                id: "long-track",
                 type: "bar",
                 enabled: () => data.tracks[0].timestamp,
                 swap: true,
@@ -209,8 +197,7 @@ export default class Charts {
                 xFormat: (_, i) => i + 1
             },
             {
-                id: "daily_tracks",
-                name: "Nummers per dag",
+                id: "daily-tracks",
                 type: "hist",
                 enabled: () => data.tracks[0].timestamp,
                 source: () => d3.map(data.tracks,
@@ -220,8 +207,7 @@ export default class Charts {
                 x: bin => `${bin.x0}\u2014${bin.x1 > 31 ? 1 : bin.x1}`
             },
             {
-                id: "hourly_tracks",
-                name: "Nummers per uur",
+                id: "hourly-tracks",
                 type: "hist",
                 enabled: () => data.tracks[0].timestamp,
                 source: () => d3.map(data.tracks,
@@ -235,7 +221,6 @@ export default class Charts {
             },
             {
                 id: "start",
-                name: "Nummers per binnenkomst",
                 type: "hist",
                 source: () => d3.map(data.tracks, track => {
                     let startYear = data.year;
@@ -254,7 +239,6 @@ export default class Charts {
             },
             {
                 id: "decade",
-                name: "Nummers per decennium",
                 type: "hist",
                 source: () => d3.map(data.tracks, track => track.year),
                 binSize: 10,
@@ -412,7 +396,7 @@ export default class Charts {
         column.html("");
         column.append("h1")
             .classed("title is-4 has-text-centered", true)
-            .text(chart.name);
+            .text(this.locale.message("charts", chart.id, chart.id));
         const svg = column.append("svg")
             .attr("width", width)
             .attr("height", height);
@@ -497,7 +481,7 @@ export default class Charts {
             .attr("aria-haspopup", true)
             .attr("aria-controls", "chart-dropdown");
         button.append("span")
-            .text("Charts");
+            .text(this.locale.message("tabs-text", "charts"));
         const buttonIcon = button.append("span")
             .classed("icon", true)
             .text("\u25b8");
@@ -530,7 +514,7 @@ export default class Charts {
                     dropdown.classed("is-active", false);
                     buttonIcon.text("\u25b8");
                 })
-                .text(d => d.name ? d.name : null)
+                .text(d => this.locale.message("charts", d.id, null))
             );
     }
 

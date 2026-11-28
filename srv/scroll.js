@@ -7,11 +7,12 @@ const currentUpdateDelay = 1000;
 const pagesCount = 20;
 
 export default class Scroll {
-    constructor(locale, data, format, state) {
-        this.locale = locale;
-        this.data = data;
-        this.format = format;
+    constructor(state, format) {
         this.state = state;
+        this.data = state.data;
+        this.locale = state.locale;
+
+        this.format = format;
 
         this.title = d3.select("title");
         this.originalTitle = this.title.text();

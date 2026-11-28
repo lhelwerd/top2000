@@ -2,12 +2,12 @@ import * as d3 from "d3";
 import { toggleInfoCell } from "../info.js";
 
 export default class Table {
-    constructor(locale, data, search, scroll, state) {
-        this.locale = locale;
-        this.data = data;
+    constructor(state, search, scroll) {
+        this.state = state;
+        this.locale = this.state.locale;
+        this.data = this.state.data;
         this.search = search;
         this.scroll = scroll;
-        this.state = state;
     }
 
     create() {
@@ -40,7 +40,7 @@ export default class Table {
                         .text(String.fromCodePoint(0x1f50e));
                 }
                 else {
-                    cell.text(this.data.fields[d].column);
+                    cell.text(this.locale.message("columns", d, this.data.fields[d].column));
                 }
             });
         const rows = table.append("tbody").selectAll("tr")
@@ -54,7 +54,6 @@ export default class Table {
             .each((d, i, nodes) => this.scroll.setCurrent(d, i, nodes));
         const infoParams = {
             locale: this.locale,
-            data: this.data,
             state: this.state,
             scroll: this.scroll,
             search: this.search
