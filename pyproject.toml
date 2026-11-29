@@ -1,6 +1,6 @@
 [project]
 name = "top2000"
-version = "0.0.2025"
+version = "0.0.2026"
 description = "NPO Radio 2 Top 2000 data reader"
 readme = "README.md"
 authors = [{ name = "Leon Helwerda", email = "leon.helwerda@gmail.com" }]

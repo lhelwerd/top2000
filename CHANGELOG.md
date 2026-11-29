@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.2026] - Unreleased
+
+### Added
+
+- Toggle to switch between Dutch and English for parts of the web app (GH-13)
+
 ## [0.0.2025] - 2025-12-31
 
 ### Added
@@ -245,7 +251,8 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Spreadsheet preprocessor macro to add number of places that a track has risen 
   or fallen compared to the previous year.
 
-[0.0.2025]: https://github.com/lhelwerd/top2000/compare/v0.0.2024...HEAD
+[0.0.2026]: https://github.com/lhelwerd/top2000/compare/v0.0.2025...HEAD
+[0.0.2025]: https://github.com/lhelwerd/top2000/releases/tag/v0.0.2025
 [0.0.2024]: https://github.com/lhelwerd/top2000/releases/tag/v0.0.2024
 [0.0.2023]: https://github.com/lhelwerd/top2000/releases/tag/v0.0.2023
 [0.0.2022]: https://github.com/lhelwerd/top2000/releases/tag/v0.0.2022
