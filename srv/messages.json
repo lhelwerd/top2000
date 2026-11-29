@@ -1,0 +1,134 @@
+{
+    "en": {
+        "columns": {
+            "position": "no.",
+            "artist": "artist",
+            "title": "title",
+            "year": "year",
+            "timestamp": "time"
+        },
+        "tabs-text": {
+            "charts": "Charts",
+            "info": "Info"
+        },
+        "tabs-title": {
+            "year-previous": "View list of previous year",
+            "year-current": "View list of current year",
+            "year-next": "View list of next year",
+            "year-latest": "View list of latest year",
+            "charts": "View graphs of statistics",
+            "info": "View usage instructions and credits",
+            "search": "Search tracks",
+            "upload": "Replace or augment list",
+            "theme-dark": "Change theme to dark mode",
+            "theme-light": "Change theme to light mode",
+            "language-nl": "Change language to Dutch",
+            "language-en": "Change language to English"
+        },
+        "charts": {
+            "max-artist": "Artists with the most songs",
+            "artist-collab": "Most collaborations",
+            "artist-name": "Longest artist names",
+            "new": "Top entrants",
+            "rise": "Fast risers",
+            "extra500": "Breakthrough from the Extra 500",
+            "fall": "Free fallers",
+            "return": "Returning tracks",
+            "old": "Oldest songs",
+            "old-new": "Oldest entrants",
+            "long-title": "Longest titles",
+            "long-track": "Longest tracks",
+            "daily-tracks": "Tracks per day",
+            "hourly-tracks": "Tracks per hour",
+            "start": "Tracks by year of entry",
+            "decade": "Tracks by decade"
+        },
+        "info": {
+            "credits": "Credits",
+            "credits-data": "Data",
+            "credits-data-terms": "Terms",
+            "credits-code": "Code",
+            "credits-code-bugs": "Issues"
+        },
+        "info-code-titles": {
+            "description": "Main page",
+            "version": "Changelog from this version",
+            "author": "Author profile",
+            "homepage": "Code repository",
+            "bugs": "Issue tracker",
+            "license": "License"
+        },
+        "upload": {
+            "label": "Upload / drag-&-drop dump",
+            "year": "Year",
+            "columns": "Columns",
+            "reset": "Reset"
+        }
+    },
+    "nl": {
+        "columns": {
+            "position": "nr.",
+            "artist": "artiest",
+            "title": "titel",
+            "year": "jaar",
+            "timestamp": "tijd"
+        },
+        "tabs-text": {
+            "charts": "Charts",
+            "info": "Info"
+        },
+        "tabs-title": {
+            "year-previous": "Lijst van vorig jaar bekijken",
+            "year-current": "Lijst van huidig jaar bekijken",
+            "year-next": "Lijst van volgend jaar bekijken",
+            "year-latest": "Lijst van actueel jaar bekijken",
+            "charts": "Grafieken van statistieken bekijken",
+            "info": "Gebruiksinstructies en credits bekijken",
+            "search": "Nummers zoeken",
+            "upload": "Lijst vervangen of verrijken",
+            "theme-dark": "Thema veranderen naar donkere modus",
+            "theme-light": "Thema veranderen naar lichte modus",
+            "language-nl": "Taal veranderen naar Nederlands",
+            "language-en": "Taal veranderen naar Engels"
+        },
+        "charts": {
+            "max-artist": "Artiesten met meeste nummers",
+            "artist-collab": "Meeste samenwerkingen",
+            "artist-name": "Langste artiestennamen",
+            "new": "Hoogste binnenkomers",
+            "rise": "Sterkste stijgers",
+            "extra500": "Doorbraak uit De Extra 500",
+            "fall": "Sterkste dalers",
+            "return": "Terugkerende nummers",
+            "old": "Oudste nummers",
+            "old-new": "Oudste binnenkomers",
+            "long-title": "Langste titels",
+            "long-track": "Langste nummers",
+            "daily-tracks": "Nummers per dag",
+            "hourly-tracks": "Nummers per uur",
+            "start": "Nummers per binnenkomst",
+            "decade": "Nummers per decennium"
+        },
+        "info": {
+            "credits": "Credits",
+            "credits-data": "Gegevens",
+            "credits-data-terms": "Voorwaarden",
+            "credits-code": "Code",
+            "credits-code-bugs": "Problemen"
+        },
+        "info-code-titles": {
+            "description": "Hoofdpagina",
+            "version": "Wijzigingslogboek vanaf deze versie",
+            "author": "Auteursprofiel",
+            "homepage": "Broncode",
+            "bugs": "Storingsmeldingen",
+            "license": "Licentie"
+        },
+        "upload": {
+            "label": "Dump uploaden / verslepen",
+            "year": "Jaar",
+            "columns": "Kolommen",
+            "reset": "Reset"
+        }
+    }
+}

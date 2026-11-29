@@ -14,10 +14,16 @@ import Changelog from "./tabs/changelog.js";
 import Table from "./tabs/table.js";
 
 const locale = new Locale();
+d3.select("html").attr("lang", locale.code);
+
 const theme = globalThis.matchMedia('(prefers-color-scheme: dark)');
+const defaultData = new Data(currentData, locale);
 const state = {
     autoscroll: true,
     theme: theme.matches ? "dark" : "light",
+    yearData: {},
+    data: defaultData,
+    locale: locale,
 };
 
 theme.addEventListener('change', event => {
@@ -26,13 +32,11 @@ theme.addEventListener('change', event => {
     document.location.hash = "#/theme";
 });
 
-const defaultData = new Data(currentData, locale);
-const yearData = {};
 try {
     const rawData = globalThis.localStorage.getItem("data");
     if (rawData !== null) {
         for (const [year, data] of Object.entries(JSON.parse(rawData))) {
-            yearData[year] = data;
+            state.yearData[year] = data;
         }
     }
 }
@@ -41,6 +45,7 @@ catch (error) {
 }
 
 const load = (data = defaultData) => {
+    state.data = data;
     d3.select("#container").remove();
     d3.select("body")
         .append("div")
@@ -51,17 +56,17 @@ const load = (data = defaultData) => {
         .attr("id", "head")
         .classed("columns is-multiline is-gapless is-centered", true);
 
-    const format = new Format(data);
+    const format = new Format(state);
 
-    const scroll = new Scroll(locale, data, format, state);
-    const search = new Search(locale, data, state, scroll);
+    const scroll = new Scroll(state, format);
+    const search = new Search(state, scroll);
 
-    const charts = new Charts(locale, data, format);
-    const info = new Info(data);
-    const changelog = new Changelog(locale);
-    const table = new Table(locale, data, search, scroll, state);
+    const charts = new Charts(state, format);
+    const info = new Info(state);
+    const changelog = new Changelog(state);
+    const table = new Table(state, search, scroll);
 
-    const tabs = new Tabs(locale, data, state, search, scroll, charts);
+    const tabs = new Tabs(state, search, scroll, charts);
 
     tabs.create();
     scroll.create();
@@ -77,7 +82,25 @@ const load = (data = defaultData) => {
     return tabs;
 };
 
-load(yearData[defaultData.year] ?
-    new Data(yearData[defaultData.year], locale) :
+const fetch = async (year) => {
+    if (year === state.data.year) {
+        return state.data;
+    }
+    if (state.yearData[year]) {
+        return state.yearData[year];
+    }
+    if (year === state.data.latest_year) {
+        return defaultData;
+    }
+    const data = await import(
+        /* webpackInclude: /output-\d\d\d\d\.json$/ */
+        `@output/output-${year}.json`
+    );
+    state.yearData[year] = new Data(data.default, locale);
+    return state.yearData[year];
+}
+
+load(state.yearData[defaultData.year] ?
+    new Data(state.yearData[defaultData.year], locale) :
     defaultData
-).enable(load, yearData);
+).enable(load, fetch);

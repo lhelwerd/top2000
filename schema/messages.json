@@ -1,0 +1,34 @@
+{
+    "$id": "https://lhelwerd.github.io/top2000/schema/messages.json",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Localization messages",
+    "$ref": "#/$defs/languages",
+    "$defs": {
+        "languages": {
+            "type": "object",
+            "patternProperties": {
+                "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|[0-9]{3}))?$": {
+                    "$ref": "#/$defs/language"
+                }
+            },
+            "additionalProperties": false
+        },
+        "language": {
+            "type": "object",
+            "patternProperties": {
+                "^.+$": {
+                    "$ref": "#/$defs/group"
+                }
+            }
+        },
+        "group": {
+            "type": "object",
+            "patternProperties": {
+                "^.+$": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}
+

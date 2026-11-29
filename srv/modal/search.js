@@ -8,11 +8,12 @@ const searchColumns = ["position", "artist", "title"];
 export default class SearchModal extends Modal {
     MODAL_ID = "search";
 
-    constructor(locale, data, state, scroll) {
+    constructor(state, scroll) {
         super();
-        this.locale = locale;
-        this.data = data;
         this.state = state;
+        this.locale = state.locale;
+        this.data = state.data;
+
         this.scroll = scroll;
 
         this.search = new MiniSearch({
@@ -67,8 +68,6 @@ export default class SearchModal extends Modal {
                 // Expand info
                 toggleInfoCell(
                     {
-                        locale: this.locale,
-                        data: this.data,
                         state: this.state,
                         scroll: this.scroll,
                         search: this

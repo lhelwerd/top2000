@@ -19,12 +19,13 @@ const symbolEmoji = [
 ];
 
 export class Info {
-    constructor(context, pos, cell, d) {
-        this.locale = context.locale;
-        this.data = context.data;
-        this.state = context.state;
-        this.scroll = context.scroll;
-        this.search = context.search;
+    constructor({ state, scroll, search }, pos, cell, d) {
+        this.state = state;
+        this.data = state.data;
+        this.locale = state.locale;
+
+        this.scroll = scroll;
+        this.search = search;
 
         this.pos = pos;
         this.cell = cell;
@@ -318,7 +319,7 @@ export class Info {
                         .text(String.fromCodePoint(0x1f501));
                 }
                 else {
-                    cell.text(this.data.fields[d].column);
+                    cell.text(this.locale.message("columns", d, this.data.fields[d].column));
                 }
             });
         subtable.append("tbody");
@@ -352,8 +353,6 @@ export class Info {
                                 // Expand info
                                 toggleInfoCell(
                                     {
-                                        locale: this.locale,
-                                        data: this.data,
                                         state: this.state,
                                         scroll: this.scroll,
                                         search: this.search
@@ -530,7 +529,7 @@ export const toggleInfoCell = (context, node, d = null, toggle = true, other = n
     const cell = d3.select(node.parentNode).insert("tr", () => node.nextSibling)
         .classed("info", true)
         .append("td")
-        .attr("colspan", context.data.trackColumns.length + 1)
+        .attr("colspan", context.state.data.trackColumns.length + 1)
         .append("div")
         .classed("columns is-multiline is-centered is-vcentered", true);
 

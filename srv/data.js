@@ -3,6 +3,7 @@ export const EXPECTED_POSITIONS = 2000;
 export default class Data {
     constructor(data, locale) {
         Object.assign(this, data);
+        this._data = data;
         this.direction = this.reverse ? 1 : -1;
         this.front = this.positions.at(-1);
         this.end = this.positions[0];
@@ -50,6 +51,10 @@ export default class Data {
                 }
             }
         };
+    }
+
+    toJSON() {
+        return this._data;
     }
 
     findTrack(pos, field = "tracks") {

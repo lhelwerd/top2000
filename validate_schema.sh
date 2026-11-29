@@ -35,6 +35,9 @@ check schema/fixes.json fixes.toml
 echo "Validating output.toml"
 check schema/output.json output.toml
 
+echo "Validating messages.json"
+check schema/messages.json srv/messages.json
+
 if ls top2000-*.json 1>/dev/null 2>&1; then
 	echo "Validating JSON API responses: top2000-*.json"
 	check schema/top2000.json top2000-*.json
