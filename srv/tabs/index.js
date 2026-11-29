@@ -21,7 +21,7 @@ export default class Tabs {
     }
 
     fixStickyScroll(element = null) {
-        if (element === null || !element.empty()) {
+        if (!element?.empty()) {
             const stickyHeight = this.head.node().scrollHeight +
                 this.container.select("table.main > thead").node().scrollHeight;
             document.documentElement.scrollBy(0, -stickyHeight);
@@ -218,7 +218,7 @@ export default class Tabs {
             });
         }
 
-        const upload = new Upload(this.locale, this.state, load, fetch);
+        const upload = new Upload(this.state, load, fetch);
         upload.createModal();
 
         this.tabs.set("charts", {
@@ -232,7 +232,7 @@ export default class Tabs {
                     chart = hash.slice(`${hashPrefix}${this.data.year}/`.length);
                 }
                 else if (/^#\/charts\/\d{4}(?:\/|$)/.test(hash)) {
-                    loadYear(Number(hash.substr(hashPrefix.length, 4)), hash);
+                    void loadYear(Number(hash.substr(hashPrefix.length, 4)), hash);
                     return;
                 }
                 else if (hash.startsWith(hashPrefix)) {

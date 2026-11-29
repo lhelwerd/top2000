@@ -5,9 +5,8 @@ import Modal from "./index.js";
 export default class UploadModal extends Modal {
     MODAL_ID = "upload";
 
-    constructor(locale, state, load, fetch) {
+    constructor(state, load, fetch) {
         super();
-        this.locale = locale;
         this.state = state;
         this.load = load;
         this.fetch = fetch;
@@ -32,12 +31,19 @@ export default class UploadModal extends Modal {
             .text(String.fromCodePoint(0x1f4e4));
         text.append("span")
             .classed("file-label", true)
-            .text("[ Upload / drag-&-drop dump ]");
-        box.append("table")
+            .text(`[ ${this.state.locale.message("upload", "label")} ]`);
+        const table = box.append("table")
             .classed("table is-fullwidth is-narrow is-hoverable is-striped",
                 true
-            )
-            .append("tbody");
+            );
+        table.append("thead")
+            .classed("is-hidden", true)
+            .append("tr")
+            .selectAll("th")
+            .data(["year", "columns", "reset"])
+            .join("th")
+            .text(d => this.state.locale.message("upload", d, d));
+        table.append("tbody");
     }
 
     open(closeCallback = null) {
@@ -47,30 +53,34 @@ export default class UploadModal extends Modal {
         const file = box.select(".file");
         const input = box.select(".file-input");
         const text = box.select(".file-cta");
+        const head = box.select(".table thead");
         const rows = box.select(".table tbody");
 
-        const updateRows = () => rows.selectAll("tr")
-            .data(Object.keys(this.state.yearData))
-            .join(enter => {
-                const row = enter.append("tr");
-                row.append("td")
-                    .append("a")
-                    .attr("href", y => `#/${y}`)
-                    .on("click", () => this.close())
-                    .text(y => y);
-                row.append("td").text(y => Object.values(this.state.yearData[y].columns || []).join(", "));
-                row.append("td")
-                    .classed("is-clickable", true)
-                    .on("click", (_, y) => {
-                        delete this.state.yearData[y];
-                        globalThis.localStorage.setItem("data", JSON.stringify(this.state.yearData));
-                        updateRows();
-                        if (Number(y) === this.state.data?.latest_year) {
-                            globalThis.location.reload();
-                        }
-                    })
-                    .text(String.fromCodePoint(0x1f5d1));
-            });
+        const updateRows = () => {
+            head.classed("is-hidden", Object.keys(this.state.yearData).length === 0)
+            rows.selectAll("tr")
+                .data(Object.keys(this.state.yearData))
+                .join(enter => {
+                    const row = enter.append("tr");
+                    row.append("td")
+                        .append("a")
+                        .attr("href", y => `#/${y}`)
+                        .on("click", () => this.close())
+                        .text(y => y);
+                    row.append("td").text(y => Object.values(this.state.yearData[y].columns || []).join(", "));
+                    row.append("td")
+                        .classed("is-clickable", true)
+                        .on("click", (_, y) => {
+                            delete this.state.yearData[y];
+                            globalThis.localStorage.setItem("data", JSON.stringify(this.state.yearData));
+                            updateRows();
+                            if (Number(y) === this.state.data?.latest_year) {
+                                globalThis.location.reload();
+                            }
+                        })
+                        .text(String.fromCodePoint(0x1f5d1));
+                });
+        };
         updateRows();
 
         const uploadFile = (dump) => {
@@ -81,7 +91,7 @@ export default class UploadModal extends Modal {
             dump.text().then((rawData) => {
                 try {
                     const data = JSON.parse(rawData);
-                    this.state.yearData[data.year] = new Data(data, this.locale);
+                    this.state.yearData[data.year] = new Data(data, this.state.locale);
                     globalThis.localStorage.setItem("data", JSON.stringify(this.state.yearData));
                     updateRows();
                     file.classed("is-error", false);

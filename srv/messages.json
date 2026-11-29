@@ -57,6 +57,12 @@
             "homepage": "Code repository",
             "bugs": "Issue tracker",
             "license": "License"
+        },
+        "upload": {
+            "label": "Upload / drag-&-drop dump",
+            "year": "Year",
+            "columns": "Columns",
+            "reset": "Reset"
         }
     },
     "nl": {
@@ -117,6 +123,12 @@
             "homepage": "Broncode",
             "bugs": "Storingsmeldingen",
             "license": "Licentie"
+        },
+        "upload": {
+            "label": "Dump uploaden / verslepen",
+            "year": "Jaar",
+            "columns": "Kolommen",
+            "reset": "Reset"
         }
     }
 }
