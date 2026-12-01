@@ -9,6 +9,7 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Search filter to include tracks from charts of earlier years (GH-69)
 - Toggle to switch between Dutch and English for parts of the web app (GH-13)
 
 ## [0.0.2025] - 2025-12-31

@@ -9,6 +9,7 @@ $ultrahd: 1744px;
 @forward "bulma/sass/components/dropdown";
 @forward "bulma/sass/components/modal";
 @forward "bulma/sass/components/pagination";
+@forward "bulma/sass/components/panel";
 @forward "bulma/sass/components/tabs" with ($tabs-link-padding: 0.5em);
 @forward "bulma/sass/elements/block";
 @forward "bulma/sass/elements/box";
@@ -17,6 +18,7 @@ $ultrahd: 1744px;
 @forward "bulma/sass/elements/icon";
 @forward "bulma/sass/elements/table";
 @forward "bulma/sass/elements/title";
+@forward "bulma/sass/form/checkbox-radio";
 @forward "bulma/sass/form/file";
 @forward "bulma/sass/form/input-textarea";
 @forward "bulma/sass/form/tools";
@@ -251,6 +253,15 @@ table.main {
     &:hover, &:active {
       opacity: 1;
       pointer-events: all;
+    }
+  }
+}
+.panel-heading {
+  .radios {
+    padding: var(--bulma-column-gap);
+    display: flex;
+    label input {
+      margin-inline-end: 0.5em;
     }
   }
 }

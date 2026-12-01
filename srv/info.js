@@ -487,7 +487,7 @@ export class Info {
             fuzzy: 0.2,
             prefix: true
         };
-        const handleClick = (r, results, text) => {
+        const handleClick = ([r], results, text) => {
             if (Number.isInteger(r.id)) {
                 addSearchChart(this.data.positions[r.id], this.data.tracks[r.id]);
             }
