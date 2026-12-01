@@ -245,7 +245,7 @@ export default class SearchModal extends Modal {
         }
         const searchColumns = ["position", "artist", "title"];
         if (years.length > 1) {
-            docs.sort(r => r.score);
+            docs.sort(([y, r]) => -(r.score - (this.data.year - y) / (this.data.year - this.data.first_year)));
             searchColumns.push("year");
         }
 
