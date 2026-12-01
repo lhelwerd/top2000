@@ -3,12 +3,10 @@ import * as d3 from "d3";
 import { toggleInfoCell } from "../info.js";
 import Modal from "./index.js";
 
-const searchColumns = ["position", "artist", "title"];
-
 export default class SearchModal extends Modal {
     MODAL_ID = "search";
 
-    constructor(state, scroll) {
+    constructor(state, scroll, fetch) {
         super();
         this.state = state;
         this.locale = state.locale;
@@ -16,40 +14,54 @@ export default class SearchModal extends Modal {
 
         this.scroll = scroll;
 
-        this.search = new MiniSearch({
-            fields: ['position', 'artist', 'title'],
-            storeFields: [],
-            extractField: (i, fieldName) => {
-                if (fieldName === 'id') {
-                    return i;
-                }
-                if (fieldName === 'position') {
-                    return Number.isInteger(i) ? this.data.positions[i] : this.data.artists[i][0];
-                }
-                if (fieldName === 'title') {
-                    return Number.isInteger(i) ? this.data.tracks[i].title : "";
-                }
-                return Number.isInteger(i) ? this.data.tracks[i][fieldName] :
-                    this.data.findTrack(this.data.artists[i][0])[fieldName];
-            }
-        });
-        this.fill();
+        this.fetch = fetch;
+        this.yearSearch = {};
+
+        this.createSearch(this.data.year);
+
         this.artistFields = {
-            position: d => `${this.data.artists[d][0]}.`,
-            artist: d => this.data.findTrack(this.data.artists[d][0]).artist,
-            title: d => `(${this.data.artists[d].length}\u00d7)`
+            position: (data, d) => `${data.artists[d][0]}.`,
+            artist: (data, d) => data.findTrack(data.artists[d][0]).artist,
+            title: (data, d) => `(${data.artists[d].length}\u00d7)`,
         };
     }
 
-    fill() {
-        for (const [key, value] of Object.entries(this.data)) {
-            if (key === "positions") {
-                this.search.addAllAsync(d3.range(value.length));
-            }
-            else if (key === "artists") {
-                this.search.addAllAsync(Object.keys(value));
-            }
+    createSearch(year, callback = null) {
+        if (this.yearSearch[year]) {
+            return;
         }
+        this.fetch(year).then((data) => {
+            const search = new MiniSearch({
+                fields: ['position', 'artist', 'title'],
+                storeFields: [],
+                extractField: (i, fieldName) => {
+                    if (fieldName === 'id') {
+                        return i;
+                    }
+                    if (fieldName === 'position') {
+                        return Number.isInteger(i) ? data.positions[i] : data.artists[i][0];
+                    }
+                    if (fieldName === 'title') {
+                        return Number.isInteger(i) ? data.tracks[i].title : "";
+                    }
+                    return Number.isInteger(i) ? data.tracks[i][fieldName] :
+                        data.findTrack(data.artists[i][0])[fieldName];
+                }
+            });
+
+            for (const [key, value] of Object.entries(data)) {
+                if (key === "positions") {
+                    search.addAllAsync(d3.range(value.length));
+                }
+                else if (key === "artists") {
+                    search.addAllAsync(Object.keys(value));
+                }
+            }
+            this.yearSearch[year] = search;
+            if (callback) {
+                callback();
+            }
+        });
     }
 
     createContent(modal, container) {
@@ -57,10 +69,10 @@ export default class SearchModal extends Modal {
             filter: (r) => Number.isInteger(r.id),
             fuzzy: 0.2,
             prefix: true
-        }, (r) => {
+        }, ([r, y]) => {
             this.state.autoscroll = false;
             globalThis.history.pushState({ modalClosed: "search" }, "",
-                `#/${this.data.year}/${this.data.positions[r.id]}`
+                `#/${y}/${this.data.positions[r.id]}`
             );
             this.close();
             const posNode = this.scroll.scrollPositionRow(this.data.positions[r.id]);
@@ -75,7 +87,7 @@ export default class SearchModal extends Modal {
                     posNode, null, false
                 );
             }
-        });
+        }, true);
         input.on("keydown", (event) => {
             if (event.key === "Escape") {
                 this.close();
@@ -83,7 +95,7 @@ export default class SearchModal extends Modal {
         });
     }
 
-    createBox(container, searchOptions, handleClick) {
+    createBox(container, searchOptions, handleClick, advanced = false) {
         const box = container.append("div")
             .classed("box", true);
         const control = box.append("p")
@@ -94,15 +106,119 @@ export default class SearchModal extends Modal {
         control.append("span")
             .classed("icon is-left", true)
             .text(String.fromCodePoint(0x1f50e));
+
+        const getYears = advanced && this.data.old_data_available ?
+            this.createAdvanced(box, () => performSearch(input.node().value)) :
+            () => [this.data.year];
+
         const results = box.append("table")
             .classed("table search is-fullwidth is-narrow is-hoverable is-striped",
                 true
             )
             .append("tbody");
+
+        const performSearch = (text) => {
+            this.performSearch(results, text, searchOptions, handleClick, getYears());
+            input.node().scrollIntoView({
+                behavior: "instant", block: "center", container: "nearest"
+            });
+        };
         input.on("input", (event) => {
-            this.performSearch(results, event.target.value, searchOptions, handleClick);
+            performSearch(event.target.value);
         });
+
         return input;
+    }
+
+    createAdvanced(box, performSearch) {
+        const latestYear = this.data.latest_year || this.data.year;
+        const values = Array.from({ length: latestYear - this.data.first_year + 1 }, (_, i) => latestYear - i);
+
+        const panel = box.append("div")
+            .classed("panel is-size-7", true);
+        const heading = panel.append("p")
+            .classed("panel-heading has-background-inherit", true)
+            .append("div")
+            .classed("columns", true);
+
+        heading.append("span")
+            .classed("column is-narrow", true)
+            .text(this.locale.message("search", "advanced-years"));
+
+        const selects = heading.append("span")
+            .classed("column radios", true)
+            .selectAll("label")
+            .data([
+                {
+                    id: "current",
+                    hidden: true,
+                    select: new Set([this.data.year]),
+                },
+                {
+                    id: "previous",
+                    hidden: true,
+                    select: new Set([this.data.year, this.data.year - 1]),
+                },
+                {
+                    id: "all",
+                    hidden: true,
+                    select: new Set(values),
+                },
+                {
+                    id: "custom",
+                    hidden: false,
+                },
+            ])
+            .join("label")
+            .classed("radio", true);
+
+        const toggleAdvanced = (hidden = null) => {
+            if (hidden === null) {
+                hidden = !years.classed("is-hidden");
+            }
+            years.classed("is-hidden", hidden);
+            toggle.text(hidden ? "\u25b6" : "\u25bc");
+        }
+
+        selects.append("input")
+            .attr("type", "radio")
+            .attr("name", "search-advanced-years-select")
+            .attr("checked", d => d.id === "current" ? true : null)
+            .on("change", (ev, d) => {
+                toggleAdvanced(d.hidden);
+                if (d.select) {
+                    years.select("input")
+                        .attr("checked", v => d.select.has(v) ? true : null);
+                    d.select.forEach(y => this.createSearch(y, performSearch));
+                    performSearch();
+                }
+            });
+        selects.append("span")
+            .text(d => this.locale.message("search-advanced-years", d.id, d.id));
+
+        const toggle = heading.append("div")
+            .classed("column is-narrow is-clickable", true)
+            .on("click", () => toggleAdvanced())
+            .text("\u25b6");
+
+        const years = panel.selectAll("label.panel-block")
+            .data(values)
+            .join("label")
+            .classed("panel-block is-hidden", true);
+        years.append("input")
+            .attr("type", "checkbox")
+            .attr("name", "search-advanced-years")
+            .attr("checked", d => d === this.data.year ? true : null)
+            .on("change", (ev, d) => {
+                if (ev.target.checked) {
+                    this.createSearch(d, performSearch);
+                }
+                performSearch();
+            });
+        years.append("span")
+            .text(d => d);
+
+        return () => years.selectAll("input:checked").data();
     }
 
     open(closeCallback = null) {
@@ -112,24 +228,49 @@ export default class SearchModal extends Modal {
         input.select();
     }
 
-    performSearch(results, text, searchOptions, handleClick) {
-        const docs = this.search.search(text, searchOptions);
+    performSearch(results, text, searchOptions, handleClick, years = null) {
+        if (years === null) {
+            years = [this.data.year];
+        }
+        const yearData = y => y === this.data.year ? this.data : this.state.yearData[y];
+        const docs = [];
+        for (const year of years) {
+            if (!this.yearSearch[year]) {
+                continue;
+            }
+            docs.push(...this.yearSearch[year].search(text, {
+                ...searchOptions,
+                filter: (r) => year === this.data.year || (Number.isInteger(r.id) && years.every(y => y <= year || !yearData(year).tracks[r.id][y]))
+            }).map(doc => [year, doc]));
+        }
+        const searchColumns = ["position", "artist", "title"];
+        if (years.length > 1) {
+            docs.sort(r => r.score);
+            searchColumns.push("year");
+        }
+
         results.selectAll("tr")
             .data(docs.slice(0, 10))
             .join(enter => enter.append("tr")
                 .classed("is-clickable", true)
             )
-            .on("click", function(_, r) {
-                handleClick(r, results, text);
+            .on("click", function(_, [y, r]) {
+                handleClick([r, y], results, text);
             })
             .selectAll("td")
-            .data(r => new Array(searchColumns.length).fill(r.id))
+            .data(([y, r]) => new Array(searchColumns.length).fill([y, r.id]))
             .join("td")
-            .text((d, i) => Number.isInteger(d) ?
-                this.data.fields[searchColumns[i]].field(this.data.tracks[d], this.data.positions[d],
-                    this.data.keys[d]
-                ) :
-                this.artistFields[searchColumns[i]](d)
-            );
+            .text(([y, d], i) => {
+                if (searchColumns[i] === "year") {
+                    return y;
+                }
+                const data = yearData(y);
+                return Number.isInteger(d) ?
+                    data.fields[searchColumns[i]].field(data.tracks[d],
+                        data.positions[d],
+                        data.keys[d]
+                    ) :
+                    this.artistFields[searchColumns[i]](data, d);
+            });
     };
 }

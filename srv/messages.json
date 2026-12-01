@@ -58,6 +58,15 @@
             "bugs": "Issue tracker",
             "license": "License"
         },
+        "search": {
+            "advanced-years": "Years"
+        },
+        "search-advanced-years": {
+            "current": "Current",
+            "previous": "Current and previous",
+            "all": "All",
+            "custom": "Custom"
+        },
         "upload": {
             "label": "Upload / drag-&-drop dump",
             "year": "Year",
@@ -123,6 +132,15 @@
             "homepage": "Broncode",
             "bugs": "Storingsmeldingen",
             "license": "Licentie"
+        },
+        "search": {
+            "advanced-years": "Jaren"
+        },
+        "search-advanced-years": {
+            "current": "Huidig",
+            "previous": "Huidig en vorig",
+            "all": "Alle",
+            "custom": "Aangepast"
         },
         "upload": {
             "label": "Dump uploaden / verslepen",

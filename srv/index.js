@@ -44,6 +44,8 @@ catch (error) {
     console.error(error);
 }
 
+const format = new Format(state);
+
 const load = (data = defaultData) => {
     state.data = data;
     d3.select("#container").remove();
@@ -56,10 +58,8 @@ const load = (data = defaultData) => {
         .attr("id", "head")
         .classed("columns is-multiline is-gapless is-centered", true);
 
-    const format = new Format(state);
-
     const scroll = new Scroll(state, format);
-    const search = new Search(state, scroll);
+    const search = new Search(state, scroll, fetch);
 
     const charts = new Charts(state, format);
     const info = new Info(state);
