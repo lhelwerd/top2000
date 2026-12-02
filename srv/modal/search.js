@@ -185,12 +185,12 @@ export default class SearchModal extends Modal {
         selects.append("input")
             .attr("type", "radio")
             .attr("name", "search-advanced-years-select")
-            .attr("checked", d => d.id === "current" ? true : null)
+            .property("checked", d => d.id === "current" ? true : null)
             .on("change", (ev, d) => {
                 toggleAdvanced(d.hidden);
                 if (d.select) {
                     years.select("input")
-                        .attr("checked", v => d.select.has(v) ? true : null);
+                        .property("checked", v => d.select.has(v));
                     d.select.forEach(y => this.createSearch(y, performSearch));
                     performSearch();
                 }
@@ -210,8 +210,11 @@ export default class SearchModal extends Modal {
         years.append("input")
             .attr("type", "checkbox")
             .attr("name", "search-advanced-years")
-            .attr("checked", d => d === this.data.year ? true : null)
+            .property("checked", d => d === this.data.year ? true : null)
             .on("change", (ev, d) => {
+                selects.filter(d => d.id === "custom")
+                    .select("input")
+                    .property("checked", true);
                 if (ev.target.checked) {
                     this.createSearch(d, performSearch);
                 }

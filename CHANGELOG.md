@@ -12,6 +12,11 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Search filter to include tracks from charts of earlier years (GH-69)
 - Toggle to switch between Dutch and English for parts of the web app (GH-13)
 
+### Fixed
+
+- In a search result of an artist, the name of that artist as used in the most 
+  tracks is shown instead of the name at the highest position (GH-68)
+
 ## [0.0.2025] - 2025-12-31
 
 ### Added
