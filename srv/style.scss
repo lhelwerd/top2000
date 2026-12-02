@@ -29,6 +29,10 @@ $ultrahd: 1744px;
 @forward "bulma/sass/layout/section";
 @forward "bulma/sass/themes";
 
+html, body {
+    touch-action: manipulation;
+}
+
 .column {
     @include mixins.tablet-only {
         &.is-narrow-tablet-only {
@@ -214,7 +218,22 @@ table.main {
        overflow: auto;
    }
 }
+
+.modal {
+    .box {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        .details {
+            overflow: auto;
+        }
+    }
+}
 #search {
+    @include mixins.mobile {
+        justify-content: start;
+        padding-top: 4rem;
+    }
     .modal-content {
         .box {
             min-height: 26.86rem;

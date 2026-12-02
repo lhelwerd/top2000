@@ -32,7 +32,9 @@ export default class UploadModal extends Modal {
         text.append("span")
             .classed("file-label", true)
             .text(`[ ${this.state.locale.message("upload", "label")} ]`);
-        const table = box.append("table")
+        const table = box.append("div")
+            .classed("details", true)
+            .append("table")
             .classed("table is-fullwidth is-narrow is-hoverable is-striped",
                 true
             );

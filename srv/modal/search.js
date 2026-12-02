@@ -21,7 +21,7 @@ export default class SearchModal extends Modal {
 
         this.artistFields = {
             position: (data, d) => `${data.artists[d][0]}.`,
-            artist: (data, d) => data.findTrack(data.artists[d][0]).artist,
+            artist: (data, d) => d3.mode(data.artists[d], t => data.findTrack(t).artist),
             title: (data, d) => `(${data.artists[d].length}\u00d7)`,
         };
     }
@@ -111,7 +111,9 @@ export default class SearchModal extends Modal {
             this.createAdvanced(box, () => performSearch(input.node().value)) :
             () => [this.data.year];
 
-        const results = box.append("table")
+        const results = box.append("div")
+            .classed("details", true)
+            .append("table")
             .classed("table search is-fullwidth is-narrow is-hoverable is-striped",
                 true
             )
@@ -139,7 +141,7 @@ export default class SearchModal extends Modal {
         const heading = panel.append("p")
             .classed("panel-heading has-background-inherit", true)
             .append("div")
-            .classed("columns", true);
+            .classed("columns is-mobile is-vcentered", true);
 
         heading.append("span")
             .classed("column is-narrow", true)
@@ -183,12 +185,12 @@ export default class SearchModal extends Modal {
         selects.append("input")
             .attr("type", "radio")
             .attr("name", "search-advanced-years-select")
-            .attr("checked", d => d.id === "current" ? true : null)
+            .property("checked", d => d.id === "current" ? true : null)
             .on("change", (ev, d) => {
                 toggleAdvanced(d.hidden);
                 if (d.select) {
                     years.select("input")
-                        .attr("checked", v => d.select.has(v) ? true : null);
+                        .property("checked", v => d.select.has(v));
                     d.select.forEach(y => this.createSearch(y, performSearch));
                     performSearch();
                 }
@@ -208,8 +210,11 @@ export default class SearchModal extends Modal {
         years.append("input")
             .attr("type", "checkbox")
             .attr("name", "search-advanced-years")
-            .attr("checked", d => d === this.data.year ? true : null)
+            .property("checked", d => d === this.data.year ? true : null)
             .on("change", (ev, d) => {
+                selects.filter(d => d.id === "custom")
+                    .select("input")
+                    .property("checked", true);
                 if (ev.target.checked) {
                     this.createSearch(d, performSearch);
                 }
@@ -223,7 +228,7 @@ export default class SearchModal extends Modal {
 
     open(closeCallback = null) {
         super.open(closeCallback);
-        const input = d3.select("#search input").node();
+        const input = d3.select("#search input.input").node();
         input.focus();
         input.select();
     }
@@ -245,7 +250,8 @@ export default class SearchModal extends Modal {
         }
         const searchColumns = ["position", "artist", "title"];
         if (years.length > 1) {
-            docs.sort(([y, r]) => -(r.score - (this.data.year - y) / (this.data.year - this.data.first_year)));
+            const weight = ([y, r]) => -(r.score - (this.data.year - y) / (this.data.year - this.data.first_year + 1));
+            docs.sort((a, b) => weight(a) - weight(b));
             searchColumns.push("year");
         }
 
