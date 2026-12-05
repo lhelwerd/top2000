@@ -1,6 +1,5 @@
 import MiniSearch from "minisearch";
 import * as d3 from "d3";
-import { toggleInfoCell } from "../info.js";
 import Modal from "./index.js";
 
 export default class SearchModal extends Modal {
@@ -19,6 +18,8 @@ export default class SearchModal extends Modal {
 
         this.createSearch(this.data.year);
 
+        this.position = (data, d) => Number.isInteger(d) ?
+            data.positions[d] : data.artists[d][0];
         this.artistFields = {
             position: (data, d) => `${data.artists[d][0]}.`,
             artist: (data, d) => d3.mode(data.artists[d], t => data.findTrack(t).artist),
@@ -39,7 +40,7 @@ export default class SearchModal extends Modal {
                         return i;
                     }
                     if (fieldName === 'position') {
-                        return Number.isInteger(i) ? data.positions[i] : data.artists[i][0];
+                        return this.position(data, i);
                     }
                     if (fieldName === 'title') {
                         return Number.isInteger(i) ? data.tracks[i].title : "";
@@ -61,7 +62,7 @@ export default class SearchModal extends Modal {
             if (callback) {
                 callback();
             }
-        });
+        }).catch(error => console.error(error));
     }
 
     createContent(modal, container) {
@@ -70,23 +71,15 @@ export default class SearchModal extends Modal {
             fuzzy: 0.2,
             prefix: true
         }, ([r, y]) => {
-            this.state.autoscroll = false;
-            globalThis.history.pushState({ modalClosed: "search" }, "",
-                `#/${y}/${this.data.positions[r.id]}`
-            );
-            this.close();
-            const posNode = this.scroll.scrollPositionRow(this.data.positions[r.id]);
-            if (posNode) {
-                // Expand info
-                toggleInfoCell(
-                    {
-                        state: this.state,
-                        scroll: this.scroll,
-                        search: this
-                    },
-                    posNode, null, false
-                );
-            }
+            this.fetch(y).then(data => {
+                this.state.autoscroll = false;
+                const position = this.position(data, r.id);
+                globalThis.history.pushState({
+                    modalClosed: "search",
+                    expandInfoCell: true,
+                }, "", `#/${y}/${position}`);
+                this.close();
+            }).catch(error => console.error(error));
         }, true);
         input.on("keydown", (event) => {
             if (event.key === "Escape") {
@@ -120,7 +113,7 @@ export default class SearchModal extends Modal {
             .append("tbody");
 
         const performSearch = (text) => {
-            this.performSearch(results, text, searchOptions, handleClick, getYears());
+            this.performSearch(results, text, searchOptions, handleClick, getYears()).catch(error => console.log(error));
             input.node().scrollIntoView({
                 behavior: "instant", block: "center", container: "nearest"
             });
@@ -233,19 +226,22 @@ export default class SearchModal extends Modal {
         input.select();
     }
 
-    performSearch(results, text, searchOptions, handleClick, years = null) {
+    async performSearch(results, text, searchOptions, handleClick, years = null) {
         if (years === null) {
             years = [this.data.year];
         }
-        const yearData = y => y === this.data.year ? this.data : this.state.yearData[y];
         const docs = [];
+        const yearData = Object.fromEntries(
+            await Promise.all(years.map(async (year) => [year, await this.fetch(year)]))
+        );
         for (const year of years) {
             if (!this.yearSearch[year]) {
                 continue;
             }
+            const data = yearData[year];
             docs.push(...this.yearSearch[year].search(text, {
                 ...searchOptions,
-                filter: (r) => year === this.data.year || (Number.isInteger(r.id) && years.every(y => y <= year || !yearData(year).tracks[r.id][y]))
+                filter: (r) => year === this.data.year || (Number.isInteger(r.id) && years.every(y => y <= year || !data.tracks[r.id][y]))
             }).map(doc => [year, doc]));
         }
         const searchColumns = ["position", "artist", "title"];
@@ -270,7 +266,7 @@ export default class SearchModal extends Modal {
                 if (searchColumns[i] === "year") {
                     return y;
                 }
-                const data = yearData(y);
+                const data = yearData[y];
                 return Number.isInteger(d) ?
                     data.fields[searchColumns[i]].field(data.tracks[d],
                         data.positions[d],

@@ -92,6 +92,7 @@ export default class Scroll {
                 .classed("is-link", d !== current);
             this.state.autoscroll = (d === current);
         }
+        return posNode;
     }
 
     scrollPositionRow(d) {
@@ -114,7 +115,7 @@ export default class Scroll {
     }
 
     scrollYearHash(d, hash) {
-        this.scrollPage(hash.startsWith(`#/${d}/`) ?
+        return this.scrollPage(hash.startsWith(`#/${d}/`) ?
             Number(hash.slice(`#/${d}/`.length)) : null
         );
     }
