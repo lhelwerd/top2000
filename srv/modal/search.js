@@ -113,7 +113,7 @@ export default class SearchModal extends Modal {
             .append("tbody");
 
         const performSearch = (text) => {
-            this.performSearch(results, text, searchOptions, handleClick, getYears());
+            this.performSearch(results, text, searchOptions, handleClick, getYears()).catch(error => console.log(error));
             input.node().scrollIntoView({
                 behavior: "instant", block: "center", container: "nearest"
             });
@@ -231,13 +231,14 @@ export default class SearchModal extends Modal {
             years = [this.data.year];
         }
         const docs = [];
-        const yearData = {};
+        const yearData = Object.fromEntries(
+            await Promise.all(years.map(async (year) => [year, await this.fetch(year)]))
+        );
         for (const year of years) {
             if (!this.yearSearch[year]) {
                 continue;
             }
-            const data = await this.fetch(year);
-            yearData[year] = data;
+            const data = yearData[year];
             docs.push(...this.yearSearch[year].search(text, {
                 ...searchOptions,
                 filter: (r) => year === this.data.year || (Number.isInteger(r.id) && years.every(y => y <= year || !data.tracks[r.id][y]))
