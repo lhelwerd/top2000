@@ -17,7 +17,7 @@ const locale = new Locale();
 d3.select("html").attr("lang", locale.code);
 
 const theme = globalThis.matchMedia('(prefers-color-scheme: dark)');
-const defaultData = new Data(currentData, locale);
+const defaultData = new Data(currentData, locale, "default");
 const state = {
     autoscroll: true,
     theme: theme.matches ? "dark" : "light",
@@ -25,6 +25,7 @@ const state = {
     data: defaultData,
     locale: locale,
 };
+state.yearData[defaultData.year] = defaultData;
 
 theme.addEventListener('change', event => {
     state.theme = event.matches ? "light" : "dark";
@@ -36,7 +37,7 @@ try {
     const rawData = globalThis.localStorage.getItem("data");
     if (rawData !== null) {
         for (const [year, data] of Object.entries(JSON.parse(rawData))) {
-            state.yearData[year] = data;
+            state.yearData[year] = new Data(data, locale, "upload");
         }
     }
 }
@@ -100,7 +101,4 @@ const fetch = async (year) => {
     return state.yearData[year];
 }
 
-load(state.yearData[defaultData.year] ?
-    new Data(state.yearData[defaultData.year], locale) :
-    defaultData
-).enable(load, fetch);
+load(state.yearData[defaultData.year] || defaultData).enable(load, fetch);

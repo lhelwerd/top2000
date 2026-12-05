@@ -71,7 +71,13 @@
             "label": "Upload / drag-&-drop dump",
             "year": "Year",
             "columns": "Columns",
+            "origin": "Origin",
             "reset": "Reset"
+        },
+        "upload-origin": {
+            "web": "Web",
+            "upload": "Upload",
+            "default": "(default)"
         }
     },
     "nl": {
@@ -146,7 +152,13 @@
             "label": "Dump uploaden / verslepen",
             "year": "Jaar",
             "columns": "Kolommen",
+            "origin": "Bron",
             "reset": "Reset"
+        },
+        "upload-origin": {
+            "web": "Web",
+            "upload": "Upload",
+            "default": "(standaard)"
         }
     }
 }
