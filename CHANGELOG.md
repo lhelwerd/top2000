@@ -14,6 +14,8 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Clicking a search result of an artist scrolls the chart to the track at the 
+  highest position (GH-77)
 - In a search result of an artist, the name of that artist as used in the most 
   tracks is shown instead of the name at the highest position (GH-68)
 

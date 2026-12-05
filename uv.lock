@@ -976,7 +976,7 @@ wheels = [
 
 [[package]]
 name = "top2000"
-version = "0.0.2025"
+version = "0.0.2026"
 source = { editable = "." }
 dependencies = [
     { name = "typing-extensions" },

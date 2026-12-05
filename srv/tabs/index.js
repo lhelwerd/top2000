@@ -1,4 +1,5 @@
 import * as d3 from "d3";
+import { toggleInfoCell } from "../info.js";
 import Upload from "../modal/upload.js";
 
 const ANCHOR_SELECTOR = /^#[a-z][-a-z0-9_:.]*$/;
@@ -191,16 +192,24 @@ export default class Tabs {
             [latestYear - this.data.first_year];
         const loadYear = async (d, hash) => {
             const data = await fetch(d);
-            if (data.year === this.data.year) {
-                this.scroll.scrollYearHash(d, hash);
+            if (data.year !== this.data.year) {
+                if (data.year === latestYear) {
+                    load().enable(load, fetch);
+                }
+                else {
+                    load(data).enable(load, fetch);
+                }
             }
-            else if (data.year === latestYear) {
-                load().enable(load, fetch);
-                this.scroll.scrollYearHash(d, hash);
-            }
-            else {
-                load(data).enable(load, fetch);
-                this.scroll.scrollYearHash(d, hash);
+            const posNode = this.scroll.scrollYearHash(d, hash);
+            if (globalThis.history.state?.expandInfoCell) {
+                toggleInfoCell(
+                    {
+                        state: this.state,
+                        scroll: this.scroll,
+                        search: this.search
+                    },
+                    posNode, null, false
+                );
             }
         };
 
