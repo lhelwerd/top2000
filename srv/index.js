@@ -84,13 +84,11 @@ const load = (data = defaultData) => {
 };
 
 const fetch = async (year) => {
-    if (year === state.data.year) {
-        return state.data;
-    }
     if (state.yearData[year]) {
         return state.yearData[year];
     }
     if (year === state.data.latest_year) {
+        state.yearData[year] = defaultData;
         return defaultData;
     }
     const data = await import(

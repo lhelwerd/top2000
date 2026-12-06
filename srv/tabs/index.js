@@ -88,11 +88,15 @@ export default class Tabs {
     setActive() {
         const hash = document.location.hash;
         const tab = this.list.selectAll("li");
-        const found = /^#\/(?:(?<year>\d{4})|(?<tab>\w+))/.exec(hash);
-        const activeTab = found ? this.tabs.get(found.groups.tab ?? Number(found.groups.year)) : null;
+        const found = /^#\/(?:(?<year>\d{4})|(?<tab>\w+))(?:\/(?<active>\w+))/.exec(hash);
+        const activeId = found?.groups?.tab ?? Number(found?.groups?.year);
+        const activeTab = found ? this.tabs.get(activeId) : null;
         tab.select(".icon")
             .text(d => this.tabs.get(d).icon(d));
-        tab.attr("class", d => hash.startsWith(`#/${d}`) ? "" : this.tabs.get(d).classed)
+        tab.attr("class",
+            d => d === activeId || d === found?.groups?.active ? "" :
+                this.tabs.get(d).classed
+        )
             .classed("is-active", d => {
                 const tab = this.tabs.get(d);
                 const content = this.container.select(tab.container);
@@ -198,12 +202,7 @@ export default class Tabs {
         const loadYear = async (d, hash) => {
             const data = await fetch(d);
             if (data.year !== this.data.year) {
-                if (data.year === latestYear) {
-                    load().enable(load, fetch);
-                }
-                else {
-                    load(data).enable(load, fetch);
-                }
+                load(data).enable(load, fetch);
             }
             const posNode = this.scroll.scrollYearHash(d, hash);
             if (globalThis.history.state?.expandInfoCell) {
