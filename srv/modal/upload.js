@@ -120,6 +120,7 @@ export default class UploadModal extends Modal {
                         .on("click", () => this.close())
                         .text(y => y);
                     row.append("td")
+                        .append("div")
                         .classed("tags", true);
                     row.append("td")
                         .classed("origin", true);
@@ -133,14 +134,14 @@ export default class UploadModal extends Modal {
                         .text(String.fromCodePoint(0x1f5d1));
                     return row;
                 });
-            updateRows.select("td.tags")
+            updateRows.select(".tags")
                 .selectAll("span")
                 .data(y => this.getColumns(y), c => c)
                 .join(enter => enter.append("span")
                     .classed("tag", true)
                 )
                 .text(c => c);
-            updateRows.select("td.origin")
+            updateRows.select(".origin")
                 .text(y => this.state.locale.message("upload-origin",
                     this.state.yearData[y].origin,
                     this.state.yearData[y].origin
