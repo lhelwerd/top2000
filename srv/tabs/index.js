@@ -88,7 +88,7 @@ export default class Tabs {
     setActive() {
         const hash = document.location.hash;
         const tab = this.list.selectAll("li");
-        const found = /^#\/(?:(?<year>\d{4})|(?<tab>\w+))(?:\/(?<active>\w+))/.exec(hash);
+        const found = /^#\/(?:(?<year>\d{4})|(?<tab>\w+))(?:\/(?<active>\w+))?/.exec(hash);
         const activeId = found?.groups?.tab ?? Number(found?.groups?.year);
         const activeTab = found ? this.tabs.get(activeId) : null;
         tab.select(".icon")
