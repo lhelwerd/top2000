@@ -9,11 +9,23 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Bulk delete of loaded years in upload dialog with column header (GH-78)
 - Search filter to include tracks from charts of earlier years (GH-69)
 - Toggle to switch between Dutch and English for parts of the web app (GH-13)
 
+### Changed
+
+- No longer reload the page when the latest year data is enriched or reset in 
+  upload dialog (GH-78)
+
 ### Fixed
 
+- Keep track of active tab and scroll of container after closing container, also 
+  if the container was hidden or not loaded before
+- Use enriched upload data for latest year when switching to it from another 
+  year's chart (GH-78)
+- Display columns that enriched year data provides instead of configured ones in 
+  upload dialog
 - Clicking a search result of an artist scrolls the chart to the track at the 
   highest position (GH-77)
 - In a search result of an artist, the name of that artist as used in the most 

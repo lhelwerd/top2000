@@ -88,21 +88,25 @@ export default class Tabs {
     setActive() {
         const hash = document.location.hash;
         const tab = this.list.selectAll("li");
+        const found = /^#\/(?:(?<year>\d{4})|(?<tab>\w+))(?:\/(?<active>\w+))?/.exec(hash);
+        const activeId = found?.groups?.tab ?? Number(found?.groups?.year);
+        const activeTab = found ? this.tabs.get(activeId) : null;
         tab.select(".icon")
             .text(d => this.tabs.get(d).icon(d));
-        tab.attr("class", d => hash.startsWith(`#/${d}`) ? "" : this.tabs.get(d).classed)
+        tab.attr("class",
+            d => d === activeId || d === found?.groups?.active ? "" :
+                this.tabs.get(d).classed
+        )
             .classed("is-active", d => {
                 const tab = this.tabs.get(d);
                 const content = this.container.select(tab.container);
                 const active = this.checkActive(content, d, hash);
-                const found = /^#\/(?<tab>\d{4}|search|upload|theme)/.exec(hash);
-                if (!active && found &&
-                    (tab.year || this.tabs.get(found.groups.tab)?.activate)
-                ) {
+                if (!active && found && (activeTab?.activate ||
+                    (activeTab?.year && tab.year)
+                )) {
                     return active;
                 }
-                content.classed("is-hidden", !active)
-                    .classed("is-overlay", active && d !== this.data.year);
+                content.classed("is-hidden", !active);
                 return active;
             });
     }
@@ -141,21 +145,25 @@ export default class Tabs {
         return year < this.data.year ? "year-previous" : "year-next";
     }
 
-    updateActive() {
+    updateActive(scroll = true) {
         this.setActive();
         const activeItem = this.list.select("li.is-active");
         if (activeItem.empty()) {
             return;
         }
-        activeItem.node().scrollIntoView({
-            behavior: "instant",
-            container: "nearest",
-            inline: "center",
-        });
+        if (scroll) {
+            activeItem.node().scrollIntoView({
+                behavior: "instant",
+                container: "nearest",
+                inline: "center",
+            });
+        }
         const active = activeItem.datum();
         const activeTab = this.tabs.get(active);
         const content = this.container.select(activeTab.container);
-        this.updateVisible(content, active, document.location.hash);
+        if (scroll) {
+            this.updateVisible(content, active, document.location.hash);
+        }
         if (activeTab.activate) {
             return;
         }
@@ -177,11 +185,12 @@ export default class Tabs {
         const extraHash = document.location.hash.startsWith(`#/${d}/`) ?
             document.location.hash.slice(`#/${d}`.length) : `/${this.data.year}`;
         if (globalThis.history.state?.modalClosed === d) {
-            this.updateActive();
+            this.updateActive(true);
         }
         else {
             globalThis.history.pushState({}, "", `#${extraHash}`);
-            this.setActive();
+            const container = this.tabs.get(extraHash.split("/")?.[1])?.container;
+            this.updateActive(container && this.container.select(container).classed("is-hidden"));
         }
     }
 
@@ -193,12 +202,7 @@ export default class Tabs {
         const loadYear = async (d, hash) => {
             const data = await fetch(d);
             if (data.year !== this.data.year) {
-                if (data.year === latestYear) {
-                    load().enable(load, fetch);
-                }
-                else {
-                    load(data).enable(load, fetch);
-                }
+                load(data).enable(load, fetch);
             }
             const posNode = this.scroll.scrollYearHash(d, hash);
             if (globalThis.history.state?.expandInfoCell) {

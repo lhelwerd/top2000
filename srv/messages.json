@@ -18,6 +18,7 @@
             "year-latest": "View list of latest year",
             "charts": "View graphs of statistics",
             "info": "View usage instructions and credits",
+            "changelog": "View changelog",
             "search": "Search tracks",
             "upload": "Replace or augment list",
             "theme-dark": "Change theme to dark mode",
@@ -71,7 +72,13 @@
             "label": "Upload / drag-&-drop dump",
             "year": "Year",
             "columns": "Columns",
+            "origin": "Origin",
             "reset": "Reset"
+        },
+        "upload-origin": {
+            "web": "Web",
+            "upload": "Upload",
+            "default": "(default)"
         }
     },
     "nl": {
@@ -93,6 +100,7 @@
             "year-latest": "Lijst van actueel jaar bekijken",
             "charts": "Grafieken van statistieken bekijken",
             "info": "Gebruiksinstructies en credits bekijken",
+            "changelog": "Wijzigingslogboek bekijken",
             "search": "Nummers zoeken",
             "upload": "Lijst vervangen of verrijken",
             "theme-dark": "Thema veranderen naar donkere modus",
@@ -146,7 +154,13 @@
             "label": "Dump uploaden / verslepen",
             "year": "Jaar",
             "columns": "Kolommen",
+            "origin": "Bron",
             "reset": "Reset"
+        },
+        "upload-origin": {
+            "web": "Web",
+            "upload": "Upload",
+            "default": "(standaard)"
         }
     }
 }
