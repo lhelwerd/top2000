@@ -13,7 +13,7 @@ from .base import Artists, Base, FieldHolder, Positions, Row
 from .csv import CSV
 from .json import JSON
 
-OldFiles = tuple[tuple[float, str, str], ...]
+OldFiles = tuple[tuple[float, str | None, str | None], ...]
 
 
 @final
@@ -61,7 +61,7 @@ class Years(Base):
         json_name_format: str | None = None,
         *,
         year: float | None = None,
-    ) -> tuple[str, str]:
+    ) -> tuple[str | None, str | None]:
         """
         Format CSV and JSON filenames for a particular year.
         """
@@ -69,18 +69,24 @@ class Years(Base):
         if year is None:
             year = self._year
 
-        if csv_name_format is None:
-            csv_name_format = self._fields.get_str_field(
-                year, "csv", "name", self.csv_name_format
-            )
-        csv_name = csv_name_format.format(int(year))
+        if self._fields.get(year, {}).get("csv") == {}:
+            csv_name = None
+        else:
+            if csv_name_format is None:
+                csv_name_format = self._fields.get_str_field(
+                    year, "csv", "name", self.csv_name_format
+                )
+            csv_name = csv_name_format.format(int(year))
 
-        if json_name_format is None:
-            json_name_format = self._fields.get_str_field(
-                year, "json", "name", self.json_name_format
-            )
+        if self._fields.get(year, {}).get("json") == {}:
+            json_name = None
+        else:
+            if json_name_format is None:
+                json_name_format = self._fields.get_str_field(
+                    year, "json", "name", self.json_name_format
+                )
 
-        json_name = json_name_format.format(int(year))
+            json_name = json_name_format.format(int(year))
 
         return csv_name, json_name
 
@@ -100,6 +106,7 @@ class Years(Base):
         """
 
         self.reset()
+        has_current_year = False
 
         # Read current year
         if current_year_json is not None and current_year_json != "":
@@ -112,6 +119,7 @@ class Years(Base):
             )
             self._positions = self._year_positions[self._year] = json.positions
             self._artists = self._year_artists[self._year] = json.artists
+            has_current_year = True
         if current_year_csv is not None and current_year_csv != "":
             csv = CSV(self._year, fields=self._fields)
             csv.read_file(
@@ -122,7 +130,9 @@ class Years(Base):
             )
             self._positions = self._year_positions[self._year] = csv.positions
             self._artists = self._year_artists[self._year] = csv.artists
+            has_current_year = True
 
+        self.has_current_year = has_current_year
         if old is not None:
             self._read_old_files(old)
             self._fill_old_year_overview()
@@ -134,9 +144,12 @@ class Years(Base):
         """
 
         for year, overview_csv_name, overview_json_name in old:
-            overview_json_path = Path(overview_json_name)
             skip_json = self._fields.get_bool_field(year, "json", "skip")
-            if overview_json_path.exists() and not skip_json:
+            if (
+                overview_json_name
+                and (overview_json_path := Path(overview_json_name)).exists()
+                and not skip_json
+            ):
                 LOGGER.info("Reading JSON for old year %g", year)
                 json = JSON(year, is_current_year=False, fields=self._fields)
                 if self._fields.get_bool_field(year, "json", "old"):
@@ -163,8 +176,10 @@ class Years(Base):
                     year, {"csv": {"pos": f"pos {int(year)}"}}
                 )
 
-            overview_csv_path = Path(overview_csv_name)
-            if overview_csv_path.exists():
+            if (
+                overview_csv_name
+                and (overview_csv_path := Path(overview_csv_name)).exists()
+            ):
                 # Read CSV even if JSON exists for release year information
                 LOGGER.info("Reading CSV for old year %g", year)
                 csv = CSV(year, is_current_year=False, fields=self._fields)

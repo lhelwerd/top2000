@@ -128,7 +128,7 @@ class JSON(Format):
             primary = next(
                 index
                 for index, reader in enumerate(readers)
-                if reader.input_format is None
+                if reader.input_format is None and reader.has_current_year
             )
             readers[0], readers[primary] = readers[primary], readers[0]
         except StopIteration:

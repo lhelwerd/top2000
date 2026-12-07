@@ -61,7 +61,7 @@ def _sort_year(old_year: float) -> float:
 
 def _parse_year_args(
     reader: Years, argv: list[str], current_year: float
-) -> tuple[str, str, OldFiles]:
+) -> tuple[str | None, str | None, OldFiles]:
     current_year_csv, current_year_json = reader.format_filenames(*argv[0:2])
     try:
         if len(argv) > 4:

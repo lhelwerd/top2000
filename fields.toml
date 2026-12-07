@@ -45,11 +45,16 @@ year = 2025
 csv = {artist="Artiest", title="Titel", pos="Notering", year="Jaartal", name="TOP2000-2025.csv", skip=1}
 json.rows = ["positions"]
 
+[[years]]
+year = 2026
+csv = {}
+json = {}
+
 [wiki]
 api = "https://nl.wikipedia.org/w/api.php"
 path = "/wiki/"
 page = "Lijst_van_Radio_2-Top_2000's"
-oldid = 72293353 # 24 nov 2026 21:03
+oldid = 72370237 # 7 dec 2026 17:09
 artist = "Artiest"
 title = "Titel"
 year = "Jaar"

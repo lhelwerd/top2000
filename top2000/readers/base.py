@@ -211,6 +211,7 @@ class Base(ABC):
         self._had_empty_fields: bool = fields is None
 
         self._is_current_year: bool = is_current_year
+        self.has_current_year: bool = is_current_year
         if year is None:
             self._year: float = self.latest_year
         else:
