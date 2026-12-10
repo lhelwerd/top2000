@@ -3,17 +3,29 @@ Multiple file reader.
 """
 
 import bisect
+from dataclasses import dataclass
 from pathlib import Path
 from typing import final
 
 from typing_extensions import override
 
 from ..logging import LOGGER
-from .base import Artists, Base, FieldHolder, Positions, Row
+from .base import Artists, Base, Credits, FieldHolder, Positions
 from .csv import CSV
 from .json import JSON
 
-OldFiles = tuple[tuple[float, str | None, str | None], ...]
+
+@dataclass
+class Filenames:
+    """
+    Parameters for filenames or name formats.
+    """
+
+    csv: str | None = None
+    json: str | None = None
+
+
+OldFiles = tuple[tuple[float, Filenames], ...]
 
 
 @final
@@ -57,14 +69,16 @@ class Years(Base):
 
     def format_filenames(
         self,
-        csv_name_format: str | None = None,
-        json_name_format: str | None = None,
+        formats: Filenames | None = None,
         *,
         year: float | None = None,
-    ) -> tuple[str | None, str | None]:
+    ) -> Filenames:
         """
         Format CSV and JSON filenames for a particular year.
         """
+
+        if formats is None:
+            formats = Filenames()
 
         if year is None:
             year = self._year
@@ -72,33 +86,31 @@ class Years(Base):
         if self._fields.get(year, {}).get("csv") == {}:
             csv_name = None
         else:
-            if csv_name_format is None:
-                csv_name_format = self._fields.get_str_field(
+            if formats.csv is None:
+                formats.csv = self._fields.get_str_field(
                     year, "csv", "name", self.csv_name_format
                 )
-            csv_name = csv_name_format.format(int(year))
+            csv_name = formats.csv.format(int(year))
 
         if self._fields.get(year, {}).get("json") == {}:
             json_name = None
         else:
-            if json_name_format is None:
-                json_name_format = self._fields.get_str_field(
+            if formats.json is None:
+                formats.json = self._fields.get_str_field(
                     year, "json", "name", self.json_name_format
                 )
 
-            json_name = json_name_format.format(int(year))
+            json_name = formats.json.format(int(year))
 
-        return csv_name, json_name
+        return Filenames(csv=csv_name, json=json_name)
 
     @override
     def read(self) -> None:
-        csv_name, json_name = self.format_filenames()
-        self.read_files(csv_name, json_name)
+        self.read_files(self.format_filenames())
 
     def read_files(
         self,
-        current_year_csv: str | None = None,
-        current_year_json: str | None = None,
+        current_names: Filenames,
         old: OldFiles | None = None,
     ) -> None:
         """
@@ -109,10 +121,10 @@ class Years(Base):
         has_current_year = False
 
         # Read current year
-        if current_year_json is not None and current_year_json != "":
+        if current_names.json is not None and current_names.json != "":
             json = JSON(self._year, fields=self._fields)
             json.read_file(
-                Path(current_year_json),
+                Path(current_names.json),
                 positions=self._year_positions.get(self._year),
                 tracks=self._tracks,
                 artists=self._artists,
@@ -120,10 +132,10 @@ class Years(Base):
             self._positions = self._year_positions[self._year] = json.positions
             self._artists = self._year_artists[self._year] = json.artists
             has_current_year = True
-        if current_year_csv is not None and current_year_csv != "":
+        if current_names.csv is not None and current_names.csv != "":
             csv = CSV(self._year, fields=self._fields)
             csv.read_file(
-                Path(current_year_csv),
+                Path(current_names.csv),
                 positions=self._positions,
                 tracks=self._tracks,
                 artists=self._artists,
@@ -143,11 +155,11 @@ class Years(Base):
         in them.
         """
 
-        for year, overview_csv_name, overview_json_name in old:
+        for year, overview in old:
             skip_json = self._fields.get_bool_field(year, "json", "skip")
             if (
-                overview_json_name
-                and (overview_json_path := Path(overview_json_name)).exists()
+                overview.json
+                and (overview_json_path := Path(overview.json)).exists()
                 and not skip_json
             ):
                 LOGGER.info("Reading JSON for old year %g", year)
@@ -177,8 +189,8 @@ class Years(Base):
                 )
 
             if (
-                overview_csv_name
-                and (overview_csv_path := Path(overview_csv_name)).exists()
+                overview.csv
+                and (overview_csv_path := Path(overview.csv)).exists()
             ):
                 # Read CSV even if JSON exists for release year information
                 LOGGER.info("Reading CSV for old year %g", year)
@@ -210,7 +222,7 @@ class Years(Base):
 
     @property
     @override
-    def credits(self) -> Row:
+    def credits(self) -> Credits:
         return {
             "name": "NPO Radio 2 Top 2000",
             "publisher": "NPO",
