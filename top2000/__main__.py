@@ -5,17 +5,40 @@ Parse lists of song tracks in the NPO Radio 2 Top 2000 from various years.
 import logging
 import sys
 from collections import deque
+from dataclasses import dataclass, field
 from itertools import zip_longest
 
 from .logging import LOGGER
 from .output.base import Format
 from .readers.base import Base as ReaderBase
-from .readers.multi import OldFiles, Years
+from .readers.multi import Filenames, OldFiles, Years
 
 
-def _parse_first_args(
-    argv: deque[str],
-) -> tuple[list[str], list[type[ReaderBase]], list[type[Format]], float | None]:
+@dataclass
+class Arguments:
+    """
+    Arguments parsed from the command line.
+    """
+
+    remainder: list[str]
+    readers: list[type[ReaderBase]]
+    outputs: list[type[Format]]
+    latest_year: float | None = None
+
+
+@dataclass
+class YearContext:
+    """
+    Context of selected years, such as limits.
+    """
+
+    current_year: float
+    latest_year: float | None = None
+    old_data_available: bool = False
+    readers: list[ReaderBase] = field(default_factory=list[ReaderBase])
+
+
+def _parse_first_args(argv: deque[str]) -> Arguments:
     readers: list[type[ReaderBase]] = []
     outputs: list[type[Format]] = []
     latest_year: float | None = None
@@ -48,7 +71,7 @@ def _parse_first_args(
             if not parsed_first:
                 raise
 
-    return list(argv), readers, outputs, latest_year
+    return Arguments(list(argv), readers, outputs, latest_year)
 
 
 def _sort_year(old_year: float) -> float:
@@ -61,13 +84,14 @@ def _sort_year(old_year: float) -> float:
 
 def _parse_year_args(
     reader: Years, argv: list[str], current_year: float
-) -> tuple[str | None, str | None, OldFiles]:
-    current_year_csv, current_year_json = reader.format_filenames(*argv[0:2])
+) -> tuple[Filenames, OldFiles]:
+    current_names = reader.format_filenames(Filenames(*argv[0:2]))
     try:
         if len(argv) > 4:
             # Triples of year, CSV filename, JSON filename
             old: OldFiles = tuple(
-                zip(
+                (year, Filenames(csv_name, json_name))
+                for year, csv_name, json_name in zip(
                     (float(year) for year in argv[2::3]),
                     argv[3::3],
                     argv[4::3],
@@ -82,9 +106,8 @@ def _parse_year_args(
             old = (
                 (
                     year,
-                    *reader.format_filenames(
-                        csv_name_format=csv_name_format,
-                        json_name_format=json_name_format,
+                    reader.format_filenames(
+                        Filenames(csv=csv_name_format, json=json_name_format),
                         year=year,
                     ),
                 ),
@@ -96,14 +119,14 @@ def _parse_year_args(
             old_years.update(reader.years)
             old_years.discard(current_year)
             old = tuple(
-                (year, *reader.format_filenames(year=year))
+                (year, reader.format_filenames(year=year))
                 for year in sorted(old_years, reverse=True, key=_sort_year)
             )
     except ValueError:
         # One of the first arguments in triples was not a year, skip them all
         old = ()
 
-    return current_year_csv, current_year_json, old
+    return current_names, old
 
 
 def _select_year(
@@ -117,70 +140,81 @@ def _select_year(
 
 
 def _read_year(
+    context: YearContext,
     reader: ReaderBase | None,
     inputter: type[ReaderBase],
-    current_year: float,
-    latest_year: float | None,
     year: float | None,
-    argv: list[str],
-) -> tuple[float, float, bool, ReaderBase]:
-    old_data_available = False
+    arguments: Arguments,
+) -> YearContext:
     if (
         reader is not None
         and reader.has_multiple_years
         and len(reader.positions) >= ReaderBase.expected_positions
     ):
-        reader.year = current_year = _select_year(
-            current_year, latest_year, year
+        reader.year = context.current_year = _select_year(
+            context.current_year, arguments.latest_year, year
         )
         LOGGER.debug(
             "Selecting year %d from existing multi-reader %r",
-            current_year,
+            context.current_year,
             reader,
         )
-        new_latest_year = (
-            latest_year if latest_year is not None else current_year
+        latest_year = (
+            arguments.latest_year
+            if arguments.latest_year is not None
+            else context.current_year
         )
-        old_data_available = True
+        context.old_data_available = True
     else:
         reader = inputter(year=year)
-        if latest_year is None:
-            current_year = new_latest_year = reader.latest_year
-            old_data_available = True
+        if arguments.latest_year is None:
+            context.current_year = latest_year = reader.latest_year
+            context.old_data_available = True
         else:
-            current_year = _select_year(current_year, latest_year, year)
-            new_latest_year = max(latest_year, reader.latest_year)
+            context.current_year = _select_year(
+                context.current_year, arguments.latest_year, year
+            )
+            latest_year = max(arguments.latest_year, reader.latest_year)
 
-        LOGGER.debug("Reading year %d with reader %r", current_year, reader)
+        LOGGER.debug(
+            "Reading year %d with reader %r", context.current_year, reader
+        )
         if isinstance(reader, Years):
-            reader.read_files(*_parse_year_args(reader, argv, current_year))
+            reader.read_files(
+                *_parse_year_args(
+                    reader, arguments.remainder, context.current_year
+                )
+            )
         else:
             reader.read()
 
-    return current_year, new_latest_year, old_data_available, reader
+    return YearContext(
+        context.current_year, latest_year, context.old_data_available, [reader]
+    )
 
 
 def _write_year(
     outputs: list[type[Format]],
-    readers: list[ReaderBase],
-    current_year: float,
-    latest_year: float | None,
-    old_data_available: bool = False,
+    context: YearContext,
 ) -> bool:
     for output in outputs:
         formatter = output(
             ReaderBase.first_year,
-            current_year,
-            latest_year if latest_year is not None else current_year,
+            context.current_year,
+            context.latest_year
+            if context.latest_year is not None
+            else context.current_year,
         )
         for output_format in formatter.output_names:
             LOGGER.info(
-                "Writing file format %s year %d", output_format, current_year
+                "Writing file format %s year %d",
+                output_format,
+                context.current_year,
             )
             if not formatter.output_file(
-                readers.copy(),
+                context.readers.copy(),
                 output_format,
-                old_data_available=old_data_available,
+                old_data_available=context.old_data_available,
             ):
                 return False
 
@@ -198,7 +232,8 @@ def main(argv: list[str] | None = None) -> int:
     LOGGER.setLevel(logging.INFO)
 
     try:
-        argv, inputs, outputs, latest_year = _parse_first_args(deque(argv))
+        arguments = _parse_first_args(deque(argv))
+        argv = arguments.remainder
     except ValueError:
         print(
             "Usage: python3 -m top2000 [inputs...] [outputs...] [latest_year]",
@@ -214,30 +249,28 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    current_year = ReaderBase.first_year
-    years = deque((latest_year,))
-    old_data_available = False
-    readers: list[ReaderBase] = []
+    context = YearContext(
+        current_year=ReaderBase.first_year,
+        latest_year=arguments.latest_year,
+        old_data_available=False,
+        readers=[],
+    )
+    years = deque((context.latest_year,))
     while years:
         year = years.popleft()
 
         for index, (reader, inputter) in enumerate(
-            zip_longest(readers, inputs)
+            zip_longest(context.readers, arguments.readers)
         ):
-            current_year, latest_year, has_old_data, reader = _read_year(
-                reader, inputter, current_year, latest_year, year, argv
-            )
-            old_data_available = old_data_available or has_old_data
+            result = _read_year(context, reader, inputter, year, arguments)
+            context.readers[index : index + 1] = result.readers
 
-            readers[index : index + 1] = [reader]
+        if year is None:
+            year = context.current_year
+        if context.old_data_available and year - 1 >= ReaderBase.first_year:
+            years.append(year - 1)
 
-        previous_year = year - 1 if year is not None else current_year - 1
-        if old_data_available and previous_year >= ReaderBase.first_year:
-            years.append(previous_year)
-
-        if not _write_year(
-            outputs, readers, current_year, latest_year, old_data_available
-        ):
+        if not _write_year(arguments.outputs, context):
             return 1
 
     return 0

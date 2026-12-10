@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from http.client import HTTPResponse
 from itertools import chain
 from pathlib import Path
-from typing import cast, final
+from typing import NotRequired, TypedDict, cast, final
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, urljoin, urlparse
 from urllib.request import Request, urlopen
@@ -22,6 +22,7 @@ from ..normalization import Normalizer
 from .base import (
     Artists,
     Base,
+    Credits,
     ExtraData,
     ExtraPositions,
     FieldHolder,
@@ -33,7 +34,36 @@ from .base import (
     Row,
 )
 
-ParseResult = dict[str, dict[str, str | dict[str, str]]]
+
+class ParseData(TypedDict):
+    """
+    Payload data of a response of a parse API request.
+    """
+
+    title: str
+    pageid: int
+    revid: int
+    text: dict[str, str]
+
+
+class ErrorData(TypedDict):
+    """
+    Error data of a response of an API request.
+    """
+
+    code: str
+    info: str
+
+
+class ParseResult(TypedDict):
+    """
+    Result of a parse API request as a JSON response.
+    """
+
+    parse: ParseData
+    error: NotRequired[ErrorData]
+
+
 RowLinks = dict[str, dict[str, str]]
 
 
@@ -217,10 +247,6 @@ class Wiki(Base):
                     raise WikiURLError(
                         f"Parsing failed: {data['error']['info']}"
                     )
-                if not isinstance(data["parse"]["text"], dict):
-                    raise WikiURLError(
-                        f"Unexpected parse result text: {data['parse']['text']}"
-                    )
                 return data["parse"]["text"]["*"]
         except HTTPError as error:
             body = error.fp.read().decode("utf-8")
@@ -302,7 +328,7 @@ class Wiki(Base):
 
     @property
     @override
-    def extra_data(self) -> dict[str, ExtraData]:
+    def extra_data(self) -> ExtraData:
         return {
             "artist_links": self._artist_links[self._year],
             "wiki_url": urljoin(
@@ -312,7 +338,7 @@ class Wiki(Base):
 
     @property
     @override
-    def credits(self) -> Row:
+    def credits(self) -> Credits:
         base = urljoin(
             self._get_api_url(), self._get_str_field("path", "/wiki/")
         )

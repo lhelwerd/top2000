@@ -7,9 +7,10 @@ import tomllib
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator, MutableMapping, MutableSequence
 from copy import deepcopy
+from dataclasses import dataclass
 from itertools import chain, product
 from pathlib import Path
-from typing import ClassVar, Literal, TypeVar, overload
+from typing import ClassVar, Literal, TypedDict, TypeVar, overload
 
 from typing_extensions import override
 
@@ -29,11 +30,41 @@ Tracks = dict[Key, Row]
 Artists = dict[str, list[int]]
 
 ExtraPositions = MutableSequence[Row]
-ExtraData = RowElement | ExtraPositions
 
 Field = int | float | str | bool | RowPath
 Fields = MutableMapping[str, Field | MutableMapping[str, Field]]
 FieldMap = dict[str, str]
+
+
+class ExtraData(TypedDict, total=False):
+    """
+    Additional information provided from the reader source.
+    """
+
+    artist_links: MutableSequence[Row]
+    wiki_url: str
+
+
+class Credits(TypedDict):
+    """
+    Credits of the source where the data is retrieved and parsed from.
+    """
+
+    name: str
+    publisher: str
+    url: str
+    terms: str
+
+
+@dataclass
+class Keys:
+    """
+    Normalized variants of artists or track titles.
+    """
+
+    best: Key
+    accepted: KeySet
+    rejected: KeySet
 
 
 class FieldHolder(MutableMapping[float, Fields]):
@@ -379,7 +410,7 @@ class Base(ABC):
         return self._artists
 
     @property
-    def extra_data(self) -> dict[str, ExtraData]:
+    def extra_data(self) -> ExtraData:
         """
         Retrieve additional data parsed by this reader which would not be suited
         for addition to the other position, tracks or artists fields.
@@ -388,13 +419,13 @@ class Base(ABC):
         return {}
 
     @property
-    def credits(self) -> Row:
+    def credits(self) -> Credits | None:
         """
         Retrieve information about the source of the data, including the name
         of the source, the publisher, source URL and terms of use.
         """
 
-        return {}
+        return None
 
     def _read_row(
         self, row: Row, fields: FieldMap, offset: int = 0
@@ -418,19 +449,19 @@ class Base(ABC):
 
         self._clear_previous_years(row, fields)
 
-        best_key, keys, rejected_keys = self._update_keys(position, row, fields)
+        keys = self._update_keys(position, row, fields)
         LOGGER.track(
             "smashing pumpkins",
-            best_key[0],
+            keys.best[0],
             self._year,
-            best_key,
-            keys,
-            rejected_keys,
+            keys.best,
+            keys.accepted,
+            keys.rejected,
         )
-        for key in keys:
+        for key in keys.accepted:
             if self._tracks[key].get("best") is not True:
-                self._tracks[key]["best"] = best_key[0]
-                self._tracks[key]["best_title"] = best_key[1]
+                self._tracks[key]["best"] = keys.best[0]
+                self._tracks[key]["best_title"] = keys.best[1]
             if position is not None:
                 self._tracks[key][str(int(self._year))] = position
 
@@ -438,20 +469,20 @@ class Base(ABC):
             str(row[fields["title"]]),
             "Zombie",
             self._year,
-            best_key,
-            keys,
-            rejected_keys,
+            keys.best,
+            keys.accepted,
+            keys.rejected,
             position,
         )
         if position is not None:
-            self._tracks[best_key][str(int(self._year))] = position
+            self._tracks[keys.best][str(int(self._year))] = position
 
         year_field = fields.get("year", "year")
         if year_field in row:
-            self._tracks[best_key]["jaar"] = row[year_field]
+            self._tracks[keys.best]["jaar"] = row[year_field]
 
-        self._set_position_keys(position, best_key, keys, rejected_keys, fields)
-        return best_key, position
+        self._set_position_keys(position, keys, fields)
+        return keys.best, position
 
     def _clear_previous_years(self, row: Row, fields: FieldMap) -> None:
         if not self._is_current_year:
@@ -484,14 +515,14 @@ class Base(ABC):
 
     def _update_keys(
         self, position: int | None, row: Row, fields: FieldMap
-    ) -> tuple[Key, KeySet, KeySet]:
+    ) -> Keys:
         normalizer = Normalizer.get_instance()
         orig_artist = str(row[fields["artist"]])
         orig_title = str(row[fields["title"]])
         artist_alternatives = normalizer.find_artist_alternatives(orig_artist)
         title_alternatives = normalizer.find_title_alternatives(orig_title)
 
-        best_key, keys, rejected_keys = self._find_keys(
+        keys = self._find_keys(
             row, fields, artist_alternatives, title_alternatives
         )
 
@@ -499,17 +530,17 @@ class Base(ABC):
             new_row = row
             row = self._tracks[self._positions[position][0]].copy()
             row.update(new_row)
-            keys.update(dict.fromkeys(self._positions[position], True))
+            keys.accepted.update(dict.fromkeys(self._positions[position], True))
 
-        best_key, reinstate = self._update_best_key(
-            best_key, row, artist_alternatives, title_alternatives, fields
+        keys.best, reinstate = self._update_best_key(
+            keys.best, row, artist_alternatives, title_alternatives, fields
         )
         if reinstate:
-            keys.update(rejected_keys)
-            rejected_keys = {}
+            keys.accepted.update(keys.rejected)
+            keys.rejected = {}
 
-        _ = keys.pop(best_key, None)
-        return best_key, keys, rejected_keys
+        _ = keys.accepted.pop(keys.best, None)
+        return keys
 
     def _find_keys(
         self,
@@ -517,7 +548,7 @@ class Base(ABC):
         fields: FieldMap,
         artist_alternatives: list[str],
         title_alternatives: list[str],
-    ) -> tuple[Key, KeySet, KeySet]:
+    ) -> Keys:
         best_key: Key | None = None
         key: Key = (artist_alternatives[-1], title_alternatives[-1])
 
@@ -541,7 +572,7 @@ class Base(ABC):
         if best_key is None:
             best_key = key  # original artist/title combination
 
-        return best_key, keys, rejected_keys
+        return Keys(best_key, keys, rejected_keys)
 
     @overload
     def _update_row(
@@ -696,34 +727,32 @@ class Base(ABC):
     def _set_position_keys(
         self,
         position: int | None,
-        best_key: Key,
-        keys: KeySet,
-        rejected_keys: KeySet,
+        keys: Keys,
         fields: FieldMap,
     ) -> None:
         # Now we handle row[pos_field] and finalize best keys in the data
         self._set_accepted_keys(
             position,
-            [best_key]
+            [keys.best]
             + [
                 key
-                for key in keys
-                if best_key[0].startswith(key[0])
+                for key in keys.accepted
+                if keys.best[0].startswith(key[0])
                 or not any(
                     rejected_key[0].startswith(key[0])
-                    for rejected_key in rejected_keys
+                    for rejected_key in keys.rejected
                 )
             ],
-            rejected_keys,
+            keys.rejected,
         )
         if position is not None and self._is_current_year:
-            self._tracks[best_key]["best"] = True
-            for key in chain([best_key], keys, rejected_keys):
+            self._tracks[keys.best]["best"] = True
+            for key in chain([keys.best], keys.accepted, keys.rejected):
                 _ = self._artists.setdefault(key[0], [])
                 LOGGER.track(
                     "Mary J",
                     str(
-                        self._tracks[best_key][fields.get("artist", "artiest")]
+                        self._tracks[keys.best][fields.get("artist", "artiest")]
                     ),
                     position,
                     key,

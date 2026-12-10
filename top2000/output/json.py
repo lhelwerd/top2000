@@ -13,6 +13,7 @@ from ..logging import LOGGER
 from ..readers.base import (
     Artists,
     Base as ReaderBase,
+    Credits,
     ExtraData,
     Key,
     RelevantKeys,
@@ -41,6 +42,14 @@ class Dump(TypedDict, total=False):
     old_data_available: bool
     reverse: bool
     columns: Required[FieldMap]
+
+
+class ExtraDumpData(ExtraData, total=False):
+    """
+    Additional data added to the JSON output format.
+    """
+
+    credits: list[Credits]
 
 
 @Format.register("json")
@@ -300,20 +309,17 @@ class JSON(Format):
                 )
         return artists
 
-    def _select_extra_data(
-        self, readers: list[ReaderBase]
-    ) -> dict[str, ExtraData]:
+    def _select_extra_data(self, readers: list[ReaderBase]) -> ExtraDumpData:
         primary = True
-        data: dict[str, ExtraData] = {}
-        credits_data: list[Row] = []
+        extra_data: ExtraData = {}
+        credits_data: list[Credits] = []
         for reader in readers:
             if reader is readers[0] and not primary:
                 continue
 
-            data.update(reader.extra_data)
+            extra_data.update(reader.extra_data)
             if reader.credits:
                 credits_data.append(reader.credits)
             primary = False
 
-        data["credits"] = credits_data
-        return data
+        return {**extra_data, "credits": credits_data}
