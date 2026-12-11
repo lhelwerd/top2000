@@ -3,6 +3,7 @@ Logging of parsing handling.
 """
 
 import logging
+import os
 import re
 from logging.config import dictConfig
 from typing import Protocol
@@ -63,14 +64,15 @@ dictConfig(
                 "class": "logging.StreamHandler",
                 "formatter": "generic_dated",
                 "stream": "ext://sys.stderr",
-                "level": "INFO",
+                "level": "NOTSET",
             }
         },
-        "loggers": {"top2000": {"level": "INFO", "handlers": ["stderr"]}},
+        "loggers": {"top2000": {"level": "NOTSET", "handlers": ["stderr"]}},
     }
 )
 
-LOGGER = Logger("top2000", logging.INFO)
+LOGGER = Logger("top2000")
+LOGGER.setLevel(getattr(logging, os.getenv("TOP2000_LOG_LEVEL", "INFO"), 0))
 handler = logging.StreamHandler()
 handler.setFormatter(
     logging.Formatter(
@@ -79,3 +81,4 @@ handler.setFormatter(
     )
 )
 LOGGER.addHandler(handler)
+LOGGER.debug("Logging enabled for module")

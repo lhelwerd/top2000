@@ -145,7 +145,7 @@ def _read_year(
     inputter: type[ReaderBase],
     year: float | None,
     arguments: Arguments,
-) -> YearContext:
+) -> ReaderBase:
     if (
         reader is not None
         and reader.has_multiple_years
@@ -159,25 +159,25 @@ def _read_year(
             context.current_year,
             reader,
         )
-        latest_year = (
-            arguments.latest_year
-            if arguments.latest_year is not None
-            else context.current_year
-        )
+        if context.latest_year is None:
+            context.latest_year = context.current_year
         context.old_data_available = True
     else:
         reader = inputter(year=year)
-        if arguments.latest_year is None:
-            context.current_year = latest_year = reader.latest_year
+        if context.latest_year is None:
+            context.current_year = context.latest_year = reader.latest_year
             context.old_data_available = True
         else:
             context.current_year = _select_year(
                 context.current_year, arguments.latest_year, year
             )
-            latest_year = max(arguments.latest_year, reader.latest_year)
+            context.latest_year = max(context.latest_year, reader.latest_year)
 
         LOGGER.debug(
-            "Reading year %d with reader %r", context.current_year, reader
+            "Reading year %d with reader %r (context: %r)",
+            context.current_year,
+            reader,
+            context,
         )
         if isinstance(reader, Years):
             reader.read_files(
@@ -188,9 +188,7 @@ def _read_year(
         else:
             reader.read()
 
-    return YearContext(
-        context.current_year, latest_year, context.old_data_available, [reader]
-    )
+    return reader
 
 
 def _write_year(
@@ -206,7 +204,7 @@ def _write_year(
             else context.current_year,
         )
         for output_format in formatter.output_names:
-            LOGGER.info(
+            LOGGER.debug(
                 "Writing file format %s year %d",
                 output_format,
                 context.current_year,
@@ -228,8 +226,6 @@ def main(argv: list[str] | None = None) -> int:
 
     if argv is None:
         argv = sys.argv[1:]
-
-    LOGGER.setLevel(logging.INFO)
 
     try:
         arguments = _parse_first_args(deque(argv))
@@ -262,13 +258,15 @@ def main(argv: list[str] | None = None) -> int:
         for index, (reader, inputter) in enumerate(
             zip_longest(context.readers, arguments.readers)
         ):
-            result = _read_year(context, reader, inputter, year, arguments)
-            context.readers[index : index + 1] = result.readers
+            context.readers[index : index + 1] = [
+                _read_year(context, reader, inputter, year, arguments)
+            ]
 
         if year is None:
             year = context.current_year
         if context.old_data_available and year - 1 >= ReaderBase.first_year:
             years.append(year - 1)
+        LOGGER.debug("Followup years: %r", years)
 
         if not _write_year(arguments.outputs, context):
             return 1
