@@ -33,3 +33,4 @@ build/
 .cache/favicons/
 dist/
 node_modules/
+*.zip

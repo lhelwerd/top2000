@@ -23,7 +23,7 @@ jobs:
             .cache/favicons/
             node_modules/.cache/webpack/
             wiki*.html
-          key: publish-${{ hashFiles('fields.toml') }}
+          key: publish-${{ hashFiles('fields.toml', 'srv/logo.svg', 'webpack.config.js') }}
 
       - name: Use Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7.1.0
