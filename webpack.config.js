@@ -235,11 +235,11 @@ export default async () => {
     config.output.html = {
         title: 'Top 2000',
         meta: {
+            charset: "utf-8",
             "application-name": "Top 2000",
             "apple-mobile-web-app-capable": "yes",
             "apple-mobile-web-app-status-bar-style": "black-translucent",
             "apple-mobile-web-app-title": "Top 2000",
-            charset: "utf-8",
             "mobile-web-app-capable": "yes",
             "theme-color": "#002442",
             viewport: "width=device-width, initial-scale=1, shrink-to-fit=no",
