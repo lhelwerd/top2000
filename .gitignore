@@ -30,5 +30,7 @@ build/
 *.egg
 
 # Node.js package files
+.cache/favicons/
 dist/
 node_modules/
+*.zip

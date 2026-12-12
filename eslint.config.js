@@ -1,5 +1,4 @@
 import globals from "globals";
-import importPlugin from 'eslint-plugin-import';
 import js from "@eslint/js";
 import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
@@ -16,13 +15,12 @@ export default defineConfig([
         files: ["srv/**/*.js"],
         plugins: {
             js,
-            importPlugin,
             sonarjs,
             unicorn,
         },
         extends: ["js/recommended"],
         languageOptions: {
-            ecmaVersion: 2025,
+            ecmaVersion: 2026,
             globals: {
                 ...globals.browser,
             },
