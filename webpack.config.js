@@ -1,14 +1,12 @@
-import { dirname, resolve } from 'path';
+import crypto from 'crypto';
+import favicons from 'favicons';
+import fs from 'fs/promises';
+import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import CopyWebpackPlugin from 'copy-webpack-plugin';
-import HtmlWebpackPlugin from 'html-webpack-plugin';
-import MiniCssExtractPlugin from "mini-css-extract-plugin";
-import WebpackFavicons from 'webpack-favicons';
 import { WebpackManifestPlugin } from 'webpack-manifest-plugin';
 
 const outputPublicPath = process.env.OUTPUT_PUBLIC_PATH || '';
-const singleFile = process.env.SINGLE_FILE === 'true';
-const external = process.env.EXTERNAL_MANIFEST === 'true';
+const development = process.env.NODE_ENV === 'development';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const anchors = new Map();
@@ -18,6 +16,38 @@ const escapeReplacements = {
     '>': '&gt;',
     '"': '&quot;',
     "'": '&#39;',
+};
+
+const ensureFavicons = async (logoFile, outputPath, config) => {
+    const logo = await fs.readFile(logoFile);
+    const hash = crypto.createHash('sha256')
+        .update(logo)
+        .update(JSON.stringify(config))
+        .digest('hex');
+
+    await fs.mkdir(outputPath, { recursive: true });
+    const hashFile = join(outputPath, 'logo.hash');
+    const resultFile = join(outputPath, 'favicons.json');
+    const oldHash = await fs.readFile(hashFile, 'utf8')
+        .catch(() => null);
+    if (hash === oldHash) {
+        try {
+            const contents = await fs.readFile(resultFile, { encoding: 'utf8' });
+            return JSON.parse(contents);
+        } catch (err) {
+            console.error(err.message);
+        }
+    }
+
+    const result = await favicons(logo, config);
+
+    await Promise.all([
+        ...result.images.map((image) => fs.writeFile(join(outputPath, image.name), image.contents)),
+        ...result.files.map((file) => fs.writeFile(join(outputPath, file.name), file.contents)),
+        fs.writeFile(hashFile, hash),
+        fs.writeFile(resultFile, JSON.stringify(result))
+    ]);
+    return result;
 };
 
 const config = {
@@ -33,21 +63,28 @@ const config = {
             "Access-Control-Allow-Origin": "*",
             "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, PATCH, OPTIONS",
             "Access-Control-Allow-Headers": "X-Requested-With, Content-Type, Authorization"
-        }
+        },
+        allowedOrigins: "all"
     },
-    devtool: process.env.NODE_ENV === 'development' ? 'eval-source-map' : false,
-    entry: external ? './srv/external-manifest.js' : './srv/index.js',
-    mode: process.env.NODE_ENV === 'development' ? 'development' : 'production',
+    devtool: development ? 'eval-source-map' : false,
+    entry: {
+        index: './srv/index.js'
+    },
+    experiments: {
+        css: true,
+        html: true
+    },
+    mode: development ? 'development' : 'production',
     module: {
         rules: [
             {
-                test: /\.json$/i,
-                type: 'json'
+                type: 'json',
+                test: /\.json$/i
             },
             {
+                type: "html",
                 test: /\.md$/i,
                 use: [
-                    "html-loader",
                     {
                         loader: "markdown-loader",
                         options: {
@@ -96,15 +133,18 @@ const config = {
                             }
                         }
                     }
-                ]
+                ],
+                parser: {
+                    as: "template"
+                },
+                generator: {
+                    extract: false
+                }
             },
             {
+                type: "css/auto",
                 test: /\.s[ac]ss$/i,
                 use: [
-                    // Extract to separate minified CSS file
-                    MiniCssExtractPlugin.loader,
-                    // Translate CSS into CommonJS
-                    "css-loader",
                     // Compile Sass to CSS
                     {
                         loader: "sass-loader",
@@ -120,11 +160,11 @@ const config = {
     },
     optimization: {
         moduleIds: 'deterministic',
-        runtimeChunk: singleFile ? false : 'single',
+        runtimeChunk: 'single',
         splitChunks: {
-            minChunks: singleFile ? Number.MAX_SAFE_INTEGER : 1,
-            minSize: singleFile ? Number.MAX_SAFE_INTEGER : 20 * 1024,
-            cacheGroups: singleFile ? { default: false } : {
+            minChunks: 1,
+            minSize: 20 * 1024,
+            cacheGroups: {
                 data: {
                     chunks: 'all',
                     filename: '[name].[contenthash].js',
@@ -141,51 +181,24 @@ const config = {
         }
     },
     output: {
-        clean: process.env.NODE_ENV !== 'development',
+        clean: !development,
+        copy: [
+            {
+                from: "schema/*.json"
+            }
+        ],
+        cssFilename: development ? '[name].css' : '[name].[contenthash].css',
         filename: '[name].[contenthash].js',
+        html: true,
+        htmlFilename: '[name].html',
         path: resolve(__dirname, 'dist'),
         publicPath: outputPublicPath
     },
     performance: {
-        maxAssetSize: singleFile ? 1.75 * 1024 * 1024 : 1024 * 1024,
+        maxAssetSize: 1024 * 1024,
         maxEntrypointSize: 1.75 * 1024 * 1024
     },
     plugins: [
-        new CopyWebpackPlugin({
-            patterns: [
-                {
-                    from: "schema/*.json"
-                }
-            ]
-        }),
-        new HtmlWebpackPlugin({
-            cache: !singleFile,
-            inject: !singleFile,
-            meta: {
-                "theme-color": "#002442",
-                viewport: "width=device-width, initial-scale=1, shrink-to-fit=no"
-            },
-            template: singleFile ? '!!pug-loader!srv/single-file.pug' : 'auto',
-            title: 'Top 2000'
-        }),
-        new MiniCssExtractPlugin({
-            filename: process.env.NODE_ENV === 'development' ? '[name].css' :
-                '[name].[contenthash].css'
-        }),
-        new WebpackFavicons({
-            appName: 'Top 2000',
-            appDescription: 'NPO Radio 2 Top 2000 chart viewer',
-            background: '#000000',
-            path: '',
-            src: 'srv/logo.svg',
-            start_url: outputPublicPath,
-            theme_color: '#002442',
-            icons: {
-                android: true,
-                appleIcon: true,
-                favicons: true
-            }
-        }),
         new WebpackManifestPlugin({
             filter: (file) => file.name !== "index.html" &&
                 !file.name.startsWith("schema/")
@@ -200,4 +213,65 @@ const config = {
         ignored: ['**/.git', '**/dist', '**/node_modules', '**/top2000/**/*.py']
     }
 };
-export default config;
+export default async () => {
+    const outputPath = '.cache/favicons/';
+    const result = await ensureFavicons('srv/logo.svg', outputPath, {
+        appName: 'Top 2000',
+        appDescription: 'NPO Radio 2 Top 2000 chart viewer',
+        background: '#000000',
+        path: '',
+        src: 'srv/logo.svg',
+        start_url: outputPublicPath,
+        theme_color: '#002442',
+        icons: {
+            android: true,
+            appleIcon: true,
+            favicons: true,
+            appleStartup: false,
+            windows: false,
+            yandex: false,
+        }
+    });
+    config.output.html = {
+        title: 'Top 2000',
+        meta: {
+            "application-name": "Top 2000",
+            "apple-mobile-web-app-capable": "yes",
+            "apple-mobile-web-app-status-bar-style": "black-translucent",
+            "apple-mobile-web-app-title": "Top 2000",
+            "mobile-web-app-capable": "yes",
+            "theme-color": "#002442",
+            viewport: "width=device-width, initial-scale=1, shrink-to-fit=no",
+        },
+        manifest: join(outputPath, 'manifest.webmanifest'),
+        favicon: {
+            icon: [
+                {
+                    href: join(outputPath, 'favicon.ico'),
+                },
+                {
+                    href: join(outputPath, 'favicon-16x16.png'),
+                    sizes: '16x16',
+                    type: 'image/png'
+                },
+                {
+                    href: join(outputPath, 'favicon-32x32.png'),
+                    sizes: '32x32',
+                    type: 'image/png'
+                },
+                {
+                    href: join(outputPath, 'favicon-48x48.png'),
+                    sizes: '48x48',
+                    type: 'image/png'
+                },
+            ],
+            'apple-touch-icon': result.images
+                .filter((image) => image.name.startsWith("apple-touch-icon-"))
+                .map((image) => ({
+                    href: join(outputPath, image.name),
+                    sizes: /^apple-touch-icon-([^.]*)/.exec(image.name)[1]
+                })),
+        }
+    };
+    return config;
+};

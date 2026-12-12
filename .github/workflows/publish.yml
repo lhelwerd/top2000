@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [26.13.1]
-        python-version: [3.15.2]
+        node-version: [26.15.0]
+        python-version: [3.15.3]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -20,6 +20,7 @@ jobs:
       - uses: actions/cache@v6.1.0
         with:
           path: |
+            .cache/favicons/
             node_modules/.cache/webpack/
             wiki*.html
           key: publish-${{ hashFiles('fields.toml') }}
@@ -29,9 +30,9 @@ jobs:
         with:
           python-version: "${{ matrix.python-version }}"
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.13.15"
       - name: Install dependencies for build/validate
         run: |
           uv venv .venv
@@ -45,7 +46,7 @@ jobs:
           source .venv/bin/activate
           ./validate_schema.sh
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
       - name: Build Web application

@@ -31,6 +31,11 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - In a search result of an artist, the name of that artist as used in the most 
   tracks is shown instead of the name at the highest position (GH-68)
 
+### Removed
+
+- Web application can no longer be built as a single file or with loading 
+  external manifest
+
 ## [0.0.2025] - 2025-12-31
 
 ### Added
