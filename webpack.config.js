@@ -199,6 +199,21 @@ const config = {
         maxEntrypointSize: 1.75 * 1024 * 1024
     },
     plugins: [
+        // Move meta charset declaration to the first element in head
+        {
+            apply(compiler) {
+                compiler.hooks.thisCompilation.tap('CharsetFirstPlugin', (compilation) => {
+                    const hooks = compiler.webpack.html.HtmlModulesPlugin.getCompilationHooks(compilation);
+                    hooks.transformTags.tap('CharsetFirstPlugin', (tags) => {
+                        const index = tags.findIndex((t) => t.tag === 'meta' && 'charset' in (t.attrs || {}));
+                        if (index > 0) {
+                            const [charsetTag] = tags.splice(index, 1);
+                            tags.unshift(charsetTag);
+                        }
+                    });
+                });
+            },
+        },
         new WebpackManifestPlugin({
             filter: (file) => file.name !== "index.html" &&
                 !file.name.startsWith("schema/")
