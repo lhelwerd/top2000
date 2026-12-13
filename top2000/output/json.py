@@ -158,11 +158,6 @@ class JSON(Format):
 
         self._last_position = next_position
 
-    def _format_original_field(self, field: str) -> str:
-        if field in {"album_version", "timestamp"}:
-            return f"{field}{self._current_year}"
-        return field
-
     def build_fields(self, output_format: str) -> tuple[FieldMap, set[str]]:
         """
         Retrieve field mapping for the given output format as well as fields to
