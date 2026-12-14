@@ -230,6 +230,7 @@ Il Est Cinq Heures Paris S'\u00c9veille"""
 "Pak Maar Mijn Hand" = "Pak Maar M'n Hand"
 "Voila" = "Voil\u00e0"
 "THE LONELIEST" = "The Loneliest"
+"HIND'S HALL" = "Hind's Hall"
 "Peaceful Easy Feelin'" = "Peaceful Easy Feeling"
 "Een Nacht Alleen" = "1 Nacht Alleen"
 "Oxygene IV" = "Oxyg\u00e8ne IV"
@@ -281,6 +282,7 @@ Il Est Cinq Heures Paris S'\u00c9veille"""
 "Tonight Tonight" = "Tonight, Tonight"
 "Shackles (Praise You)" = "Breathe (In The Air)" # 2023 overwrite
 "feelslikeimfallinginlove" = "Feels Like I'm Falling In Love"
+"The Turn Of A Friendly Card Part 1" = "The Turn Of A Friendly Card"
 
 [album_version]
 type = "list"
@@ -374,6 +376,7 @@ type = "mapping"
 "Dr Dre" = "Dr. Dre"
 "TINI" = "Tini"
 "RAYE" = "Raye"
+"ROSAL\u00cdA" = "Rosal\u00eda"
 
 [artist_groups]
 # Full artists that have their tracks merged with the other group, but this
@@ -506,3 +509,5 @@ type = "mapping"
 "Dave Brubeck" = "Dave Brubeck Quartet"
 "Mary Mary" = "Pink Floyd" # 2023 overwrite
 "Sophie Ellis Bextor" = "Sophie Ellis-Bextor"
+"Lady Antebellum" = "Lady A"
+"MACKLEMORE" = "Macklemore"

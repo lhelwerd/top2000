@@ -228,7 +228,7 @@ class CSV(Format):
         title = str(track["titel"])
         max_artist_key = self._find_artist_chart(position, keys, artists)
         first_csv_year = 2014
-        check_position = 1440  # ReaderBase.expected_positions
+        check_position = ReaderBase.expected_positions
         checks: list[Check] = [
             {
                 "name": "Songs that were released before this year but are new",
@@ -272,6 +272,8 @@ class CSV(Format):
                         "AC/DC",
                         "S10",
                         "K3",
+                        "M83",
+                        "HUNTR/X",
                     )
                 ),
             },

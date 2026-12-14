@@ -47,14 +47,14 @@ json.rows = ["positions"]
 
 [[years]]
 year = 2026
-csv = {}
-json = {}
+csv = {artist="Artiest", title="Titel", pos="Notering", year="Jaartal", name="NPORADIO2TOP2000-2026.csv", skip=1}
+json.rows = ["positions"]
 
 [wiki]
 api = "https://nl.wikipedia.org/w/api.php"
 path = "/wiki/"
 page = "Lijst_van_Radio_2-Top_2000's"
-oldid = 72370237 # 7 dec 2026 17:09
+oldid = 72404259 # 14 dec 2026 18:45
 artist = "Artiest"
 title = "Titel"
 year = "Jaar"
