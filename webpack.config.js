@@ -224,6 +224,7 @@ const config = {
             "@output": resolve(__dirname)
         }
     },
+    target: development ? 'web' : 'browserslist',
     watchOptions: {
         ignored: ['**/.git', '**/dist', '**/node_modules', '**/top2000/**/*.py']
     }
