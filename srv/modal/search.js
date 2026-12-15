@@ -14,7 +14,6 @@ export default class SearchModal extends Modal {
         this.scroll = scroll;
 
         this.fetch = fetch;
-        this.yearSearch = {};
 
         this.createSearch(this.data.year);
 
@@ -28,7 +27,7 @@ export default class SearchModal extends Modal {
     }
 
     createSearch(year, callback = null) {
-        if (this.yearSearch[year]) {
+        if (this.state.yearSearch[year]) {
             return;
         }
         this.fetch(year).then((data) => {
@@ -58,7 +57,7 @@ export default class SearchModal extends Modal {
                     search.addAllAsync(Object.keys(value));
                 }
             }
-            this.yearSearch[year] = search;
+            this.state.yearSearch[year] = search;
             if (callback) {
                 callback();
             }
@@ -235,11 +234,11 @@ export default class SearchModal extends Modal {
             await Promise.all(years.map(async (year) => [year, await this.fetch(year)]))
         );
         for (const year of years) {
-            if (!this.yearSearch[year]) {
+            if (!this.state.yearSearch[year]) {
                 continue;
             }
             const data = yearData[year];
-            docs.push(...this.yearSearch[year].search(text, {
+            docs.push(...this.state.yearSearch[year].search(text, {
                 ...searchOptions,
                 filter: (r) => year === this.data.year || (Number.isInteger(r.id) && years.every(y => y <= year || !data.tracks[r.id][y]))
             }).map(doc => [year, doc]));
@@ -268,10 +267,7 @@ export default class SearchModal extends Modal {
                 }
                 const data = yearData[y];
                 return Number.isInteger(d) ?
-                    data.fields[searchColumns[i]].field(data.tracks[d],
-                        data.positions[d],
-                        data.keys[d]
-                    ) :
+                    data.getField(searchColumns[i], d) :
                     this.artistFields[searchColumns[i]](data, d);
             });
     };

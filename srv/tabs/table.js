@@ -67,9 +67,7 @@ export default class Table {
             .data((_, i) => new Array(this.data.trackColumns.length + 1).fill(i))
             .join("td")
             .text((pos, i) => i === this.data.trackColumns.length ? "\u25b6" :
-                this.data.fields[this.data.trackColumns[i]].field(this.data.tracks[pos],
-                    this.data.positions[pos], this.data.keys[pos]
-                )
+                this.data.getField(this.data.trackColumns[i], pos)
             );
     }
 }

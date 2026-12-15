@@ -10,7 +10,47 @@ export default class UploadModal extends Modal {
         this.state = state;
         this.load = load;
         this.fetch = fetch;
-        this.uploadData = {};
+
+        this.dataKey = (data) => `${data.year}-${data.getColumns()}`;
+
+        this.loadState();
+    }
+
+    loadState() {
+        try {
+            const rawData = globalThis.localStorage.getItem("data");
+            if (rawData !== null) {
+                for (const data of Object.values(JSON.parse(rawData))) {
+                    this.addData(data).catch((error) => console.error(error));
+                }
+            }
+        }
+        catch (error) {
+            console.error(error);
+        }
+    }
+
+    async addData(rawData) {
+        const data = new Data(rawData, this.state.locale, "upload");
+        delete this.state.yearSearch[data.year];
+        const columns = new Set(data.getColumns());
+        if (columns.isSupersetOf(new Set(this.state.data.getColumns()))) {
+            this.state.yearData[data.year] = data;
+            this.state.uploadData[this.dataKey(data)] = data;
+        }
+        else {
+            const parent = await this.fetch(data.year);
+            parent.addExtraData(data);
+            this.state.uploadData[this.dataKey(data)] = data;
+        }
+        return data;
+    }
+
+    removeData(data) {
+        if (!this.state.yearData[data.year]?.removeExtraData(data)) {
+            delete this.state.yearData[data.year];
+        }
+        delete this.state.uploadData[this.dataKey(data)];
     }
 
     createContent(modal, container) {
@@ -48,8 +88,9 @@ export default class UploadModal extends Modal {
             .classed("is-clickable has-text-danger", d => d === "reset")
             .on("click", (_, d) => {
                 if (d === "reset") {
-                    this.updateData = {};
+                    this.state.uploadData = {};
                     this.state.yearData = {};
+                    this.state.yearSearch = {};
                     this.update(head, rows, this.state.data.year);
                 }
             })
@@ -76,11 +117,12 @@ export default class UploadModal extends Modal {
             }
             dump.text().then((rawData) => {
                 try {
-                    const data = JSON.parse(rawData);
-                    this.state.yearData[data.year] = new Data(data, this.state.locale, "upload");
-                    this.uploadData[data.year] = data;
-                    this.update(head, rows, data.year);
-                    file.classed("is-error", false);
+                    this.addData(JSON.parse(rawData)).then((data) => {
+                        this.update(head, rows, data.year);
+                        file.classed("is-error", false);
+                    }).catch(() => {
+                        file.classed("is-error", true);
+                    });
                 }
                 catch {
                     file.classed("is-error", true);
@@ -110,15 +152,24 @@ export default class UploadModal extends Modal {
     update(head, rows, changedYear = null) {
         this.storeState(changedYear).then(() => {
             head.classed("is-hidden", Object.keys(this.state.yearData).length === 0)
+            const sortedData =
+                d3.sort(
+                    d3.rollup([
+                        // Deduplicate
+                        ...Object.values(this.state.yearData),
+                        ...Object.values(this.state.uploadData)
+                    ], d => d[0], data => this.dataKey(data)).values(),
+                    data => [data.year, data.getColumns()]
+                );
             const updateRows = rows.selectAll("tr")
-                .data(Object.keys(this.state.yearData), y => y)
+                .data(sortedData, data => this.dataKey(data))
                 .join(enter => {
                     const row = enter.append("tr");
                     row.append("td")
                         .append("a")
-                        .attr("href", y => `#/${y}`)
+                        .attr("href", data => `#/${data.year}`)
                         .on("click", () => this.close())
-                        .text(y => y);
+                        .text(data => data.year);
                     row.append("td")
                         .append("div")
                         .classed("tags", true);
@@ -126,42 +177,31 @@ export default class UploadModal extends Modal {
                         .classed("origin", true);
                     row.append("td")
                         .classed("is-clickable", true)
-                        .on("click", (_, y) => {
-                            delete this.state.yearData[y];
-                            delete this.uploadData[y];
-                            this.update(head, rows, Number(y));
+                        .on("click", (_, data) => {
+                            this.removeData(data);
+                            this.update(head, rows, data.year);
                         })
                         .text(String.fromCodePoint(0x1f5d1));
                     return row;
                 });
             updateRows.select(".tags")
                 .selectAll("span")
-                .data(y => this.getColumns(y), c => c)
+                .data(data => data.getColumns(), c => c)
                 .join(enter => enter.append("span")
                     .classed("tag", true)
                 )
                 .text(c => c);
             updateRows.select(".origin")
-                .text(y => this.state.locale.message("upload-origin",
-                    this.state.yearData[y].origin,
-                    this.state.yearData[y].origin
+                .text(data => this.state.locale.message("upload-origin",
+                    data.origin,
+                    data.origin
                 ));
         }).catch(error => console.error(error));
     }
 
-    getColumns(y) {
-        const data = this.state.yearData[y];
-        const visibleColumns = new Set(
-            [...data.trackColumns, ...data.artistColumns]
-        );
-        return Object.entries(data.columns || {})
-            .filter(([column, _]) => visibleColumns.has(column))
-            .map(([_, value]) => value);
-    }
-
     async storeState(year = null) {
         globalThis.localStorage.setItem("data",
-            JSON.stringify(this.uploadData)
+            JSON.stringify(this.state.uploadData)
         );
         if (year === this.state.data.year) {
             const data = await this.fetch(year);

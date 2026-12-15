@@ -366,8 +366,8 @@ export class Info {
                         .text(this.getChartEmoji(d, position));
                 }
                 else {
-                    cell.text(this.data.fields[this.data.artistColumns[i]].field(
-                        this.data.findTrack(d), d,
+                    cell.text(this.data.getField(this.data.artistColumns[i],
+                        d, this.data.findTrack(d),
                         typeof keys === "string" ? [[keys, ""]] : keys[i]
                     ));
                 }

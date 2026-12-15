@@ -21,7 +21,9 @@ const defaultData = new Data(currentData, locale, "default");
 const state = {
     autoscroll: true,
     theme: theme.matches ? "dark" : "light",
+    yearSearch: {},
     yearData: {},
+    uploadData: {},
     data: defaultData,
     locale: locale,
 };
@@ -32,18 +34,6 @@ theme.addEventListener('change', event => {
     // Toggle the actual theme via tab
     document.location.hash = "#/theme";
 });
-
-try {
-    const rawData = globalThis.localStorage.getItem("data");
-    if (rawData !== null) {
-        for (const [year, data] of Object.entries(JSON.parse(rawData))) {
-            state.yearData[year] = new Data(data, locale, "upload");
-        }
-    }
-}
-catch (error) {
-    console.error(error);
-}
 
 const format = new Format(state);
 
