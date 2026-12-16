@@ -34,6 +34,9 @@
     "url": "https://github.com/lhelwerd/top2000/issues"
   },
   "homepage": "https://github.com/lhelwerd/top2000#readme",
+  "browserslist": [
+    "defaults"
+  ],
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "css-loader": "^7.1.2",
