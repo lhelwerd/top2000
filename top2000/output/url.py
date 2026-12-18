@@ -39,28 +39,12 @@ class URL(Format):
 
         parameters: dict[str, list[int]] = {}
         for reader in readers:
-            relevant = False
-            track = reader.tracks.get(reader.positions[1][0], {})
-            for field in fields:
-                if self._format_original_field(field) in track:
-                    relevant = True
-                    break
+            relevant = self._check_relevance(reader, fields)
 
             if relevant:
-                reader_keys = self._sort_positions(reader.positions, reverse)
-                previous = None
-                for position, keys in reader_keys:
-                    self._check_position(position, reverse)
-                    for field, translation in fields.items():
-                        parameters.setdefault(translation, []).append(
-                            self._format_field(
-                                reader.tracks[keys[0]],
-                                previous,
-                                field,
-                                resolutions,
-                            )
-                        )
-                    previous = reader.tracks[keys[0]]
+                self._include_parameters(
+                    reader, parameters, fields, reverse, resolutions
+                )
 
         anchor = "/".join(
             f"{parameter}/{self._encode(values)}"
@@ -72,6 +56,38 @@ class URL(Format):
         LOGGER.debug("Length of URL: %d anchor: %d)", len(url), len(anchor))
 
         return True
+
+    def _check_relevance(
+        self, reader: ReaderBase, fields: dict[str, str]
+    ) -> bool:
+        track = reader.tracks.get(reader.positions[1][0], {})
+        for field in fields:
+            if self._format_original_field(field) in track:
+                return True
+        return False
+
+    def _include_parameters(
+        self,
+        reader: ReaderBase,
+        parameters: dict[str, list[int]],
+        fields: dict[str, str],
+        reverse: bool,
+        resolutions: dict[str, str],
+    ) -> None:
+        reader_keys = self._sort_positions(reader.positions, reverse)
+        previous = None
+        for position, keys in reader_keys:
+            self._check_position(position, reverse)
+            for field, translation in fields.items():
+                parameters.setdefault(translation, []).append(
+                    self._format_field(
+                        reader.tracks[keys[0]],
+                        previous,
+                        field,
+                        resolutions,
+                    )
+                )
+            previous = reader.tracks[keys[0]]
 
     def _format_field(
         self,

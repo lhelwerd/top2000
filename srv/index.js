@@ -94,6 +94,5 @@ const fetch = async (year) => {
     return state.yearData[year];
 }
 
-load(state.yearData[defaultData.year] || defaultData).then(
-    tabs => tabs.enable(load, fetch)
-);
+const tabs = await load(state.yearData[defaultData.year] || defaultData);
+tabs.enable(load, fetch);

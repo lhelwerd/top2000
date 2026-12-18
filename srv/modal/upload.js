@@ -108,28 +108,17 @@ export default class UploadModal extends Modal {
 
         this.update(head, rows);
 
-        const uploadFile = (dump) => {
+        const uploadFile = async (dump) => {
             if (!dump) {
-                file.classed("is-error", true);
-                return;
+                throw new Error("No file uploaded");
             }
-            dump.text().then((rawData) => {
-                try {
-                    this.addData(JSON.parse(rawData)).then((data) => {
-                        this.update(head, rows, data.year);
-                        file.classed("is-error", false);
-                    }).catch(() => {
-                        file.classed("is-error", true);
-                    });
-                }
-                catch {
-                    file.classed("is-error", true);
-                }
-            }).catch(() => {
-                file.classed("is-error", true);
-            });
+            const rawData = await dump.text();
+            const data = await this.addData(JSON.parse(rawData));
+            this.update(head, rows, data.year);
         };
-        input.on("change", (event) => uploadFile(event.target.files[0]));
+        input.on("change", (event) => uploadFile(event.target.files[0])
+            .catch(() => file.classed("is-error", true))
+        );
         file.on("dragenter", (event) => {
             // Adjust the display to show we are a proper drop zone
             event.stopPropagation();
@@ -258,8 +247,8 @@ export default class UploadModal extends Modal {
         });
         const stream = new DecompressionStream("deflate-raw");
         const writer = stream.writable.getWriter();
-        writer.write(decoded);
-        writer.close();
+        await writer.write(decoded);
+        await writer.close();
 
         const bytes = await this._readStream(stream);
 
