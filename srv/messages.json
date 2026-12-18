@@ -78,6 +78,7 @@
         "upload-origin": {
             "web": "Web",
             "upload": "Upload",
+            "url": "URL upload",
             "default": "(default)"
         }
     },
@@ -160,6 +161,7 @@
         "upload-origin": {
             "web": "Web",
             "upload": "Upload",
+            "url": "URL-upload",
             "default": "(standaard)"
         }
     }

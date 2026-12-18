@@ -12,16 +12,14 @@ export default class UploadModal extends Modal {
         this.fetch = fetch;
 
         this.dataKey = (data) => `${data.year}-${data.getColumns()}`;
-
-        this.loadState();
     }
 
-    loadState() {
+    async loadState() {
         try {
             const rawData = globalThis.localStorage.getItem("data");
             if (rawData !== null) {
-                for (const data of Object.values(JSON.parse(rawData))) {
-                    this.addData(data).catch((error) => console.error(error));
+                for (const parsedData of Object.values(JSON.parse(rawData))) {
+                    await this.addData(parsedData);
                 }
             }
         }
@@ -30,8 +28,8 @@ export default class UploadModal extends Modal {
         }
     }
 
-    async addData(rawData) {
-        const data = new Data(rawData, this.state.locale, "upload");
+    async addData(parsedData, origin = "upload") {
+        const data = new Data(parsedData, this.state.locale, origin);
         delete this.state.yearSearch[data.year];
         const columns = new Set(data.getColumns());
         if (columns.isSupersetOf(new Set(this.state.data.getColumns()))) {
@@ -190,7 +188,7 @@ export default class UploadModal extends Modal {
                 .join(enter => enter.append("span")
                     .classed("tag", true)
                 )
-                .text(c => c);
+                .text(c => this.state.locale.message("columns", c, c));
             updateRows.select(".origin")
                 .text(data => this.state.locale.message("upload-origin",
                     data.origin,
@@ -203,9 +201,145 @@ export default class UploadModal extends Modal {
         globalThis.localStorage.setItem("data",
             JSON.stringify(this.state.uploadData)
         );
+        await this.trackState(year);
+    }
+
+    async trackState(year) {
         if (year === this.state.data.year) {
             const data = await this.fetch(year);
-            this.load(data).enable(this.load, this.fetch);
+            const tabs = await this.load(data);
+            tabs.enable(this.load, this.fetch);
         }
+    }
+
+    async loadHash(hash) {
+        const { tracks, columns } = await this._decodeUrl(hash);
+        const data = {
+            year: this.state.data.latest_year || this.state.data.year,
+            positions: d3.range(1, tracks.length + 1, 1),
+            keys: [],
+            tracks,
+            columns
+        };
+        await this.addData(data, "url");
+        await this.storeState(data.year);
+        globalThis.history.pushState({
+            modalClosed: "upload",
+        }, "", `#/${data.year}`);
+        this.close();
+    }
+
+    async _decodeUrl(hash) {
+        const pairs = await Promise.all(d3.pairs(hash.split("/"))
+            .map(async ([parameter, values]) => {
+                if (parameter === "delta") {
+                    return ["timestamp", await this._decodeVarints(values)];
+                }
+                throw new Error(`Cannot decode parameter ${parameter}`);
+            })
+        );
+        const tracks = Array.from({ length: pairs[0][1].length },
+            (_, i) => Object.fromEntries(pairs.map(
+                ([parameter, values]) => [parameter, values[i]])
+            )
+        );
+        return {
+            tracks,
+            columns: Object.fromEntries(
+                pairs.map(([parameter, _]) => [parameter, parameter])
+            )
+        };
+    }
+
+    async _decodeVarints(values, resolution = 60000) {
+        const decoded = Uint8Array.fromBase64(values, {
+            alphabet: "base64url",
+            lastChunkHandling: "loose"
+        });
+        const stream = new DecompressionStream("deflate-raw");
+        const writer = stream.writable.getWriter();
+        writer.write(decoded);
+        writer.close();
+
+        const bytes = await this._readStream(stream);
+
+        let index = 0;
+        const [first, base] = ["first", "base"].map((value) => {
+            if (bytes.length <= index) {
+                throw new Error(`URL payload does not contain ${value} length`);
+            }
+            const length = bytes[index];
+            index++;
+            if (bytes.length < index + length) {
+                throw new Error(`URL payload does not contain ${value}`);
+            }
+            const field = bytes.subarray(index, index + length);
+            index += length;
+            let number = 0;
+            for (const byte of field) {
+                number = (number << 8) | byte;
+            }
+            return number;
+        });
+
+        const numbers = [];
+        let previous = first * resolution;
+        index++;
+        while (index < bytes.length) {
+            let number = 0;
+            let shift = 0;
+            let byte;
+            do {
+                byte = bytes[index];
+                index++;
+                if (byte === 0xff && shift === 0) {
+                    if (index >= bytes.length) {
+                        throw new Error('Varint indicator at end of payload');
+                    }
+                    byte = bytes[index];
+                    index++;
+                }
+                else if (shift === 0) {
+                    // Small numbers
+                    number = byte;
+                    break;
+                }
+                // Varint
+                number |= (byte & 0x7f) << shift;
+                shift += 7;
+            } while ((byte & 0x80) !== 0);
+            number = this._decodeZigZag(number, shift);
+
+            number = resolution * (base + number) + previous;
+            numbers.push(number);
+            previous = number;
+        }
+
+        numbers.reverse();
+        return [...numbers, first * resolution];
+    }
+
+    _decodeZigZag(number, shift) {
+        if (shift === 0) {
+            return number;
+        }
+        return number % 2 === 0 ? number >> 1 : -((number + 1) >> 1);
+    }
+
+    async _readStream(stream) {
+        const chunks = [];
+        let totalLength = 0;
+        for await (const chunk of stream.readable) {
+            chunks.push(chunk);
+            totalLength += chunk.byteLength;
+        }
+
+        const bytes = new Uint8Array(totalLength);
+        let offset = 0;
+        for (const chunk of chunks) {
+            bytes.set(chunk, offset);
+            offset += chunk.byteLength;
+        }
+        return bytes;
     }
 }

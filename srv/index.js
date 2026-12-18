@@ -7,6 +7,7 @@ import Format from "./format.js";
 import Locale from "./locale.js";
 import Scroll from "./scroll.js";
 import Search from "./modal/search.js";
+import Upload from "./modal/upload.js";
 import Tabs from "./tabs/index.js";
 import Charts from "./tabs/charts.js";
 import Info from "./tabs/info.js";
@@ -37,7 +38,7 @@ theme.addEventListener('change', event => {
 
 const format = new Format(state);
 
-const load = (data = defaultData) => {
+const load = async (data = defaultData) => {
     state.data = data;
     d3.select("#container").remove();
     d3.select("body")
@@ -51,13 +52,16 @@ const load = (data = defaultData) => {
 
     const scroll = new Scroll(state, format);
     const search = new Search(state, scroll, fetch);
+    const upload = new Upload(state, load, fetch);
+
+    await upload.loadState();
 
     const charts = new Charts(state, format);
     const info = new Info(state);
     const changelog = new Changelog(state);
     const table = new Table(state, search, scroll);
 
-    const tabs = new Tabs(state, search, scroll, charts);
+    const tabs = new Tabs(state, search, upload, scroll, charts);
 
     tabs.create();
     scroll.create();
@@ -69,6 +73,7 @@ const load = (data = defaultData) => {
     changelog.create();
 
     search.createModal();
+    upload.createModal();
 
     return tabs;
 };
@@ -89,4 +94,6 @@ const fetch = async (year) => {
     return state.yearData[year];
 }
 
-load(state.yearData[defaultData.year] || defaultData).enable(load, fetch);
+load(state.yearData[defaultData.year] || defaultData).then(
+    tabs => tabs.enable(load, fetch)
+);

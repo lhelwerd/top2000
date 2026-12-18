@@ -123,10 +123,17 @@ class URL(Format):
         )
         self._inspect_deltas(values[1:])
 
-        result = b"|".join(
+        result = b"".join(
             [
                 *(
-                    number.to_bytes((number.bit_length() + 7) // 8)
+                    b"".join(
+                        (
+                            (length := (number.bit_length() + 7) // 8).to_bytes(
+                                1
+                            ),
+                            number.to_bytes(length),
+                        )
+                    )
                     for number in (
                         first,
                         base,
