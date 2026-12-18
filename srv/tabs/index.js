@@ -276,11 +276,12 @@ export default class Tabs {
             container: "#upload",
             activate: (d, hash) => {
                 const hashPrefix = `#/${d}/`;
-                if (hash.startsWith(hashPrefix) && !hash.startsWith(`${hashPrefix}${this.data.year}`)) {
+                const yearPrefix = `${hashPrefix}${this.data.year}`;
+                if (hash.startsWith(hashPrefix) && !hash.startsWith(yearPrefix)) {
                     this.upload.loadHash(hash.slice(hashPrefix.length))
                         .catch(error => {
                             console.error(error);
-                            this.upload.open(() => this.closeActive(d));
+                            globalThis.history.pushState({}, "", yearPrefix);
                         });
                 }
                 else {

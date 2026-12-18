@@ -132,7 +132,8 @@ export default class UploadModal extends Modal {
             .on("drop", (event) => {
                 event.stopPropagation();
                 event.preventDefault();
-                uploadFile(event.dataTransfer.files[0]);
+                uploadFile(event.dataTransfer.files[0])
+                    .catch(() => file.classed("is-error", true));
             });
     }
 
@@ -227,6 +228,9 @@ export default class UploadModal extends Modal {
                 throw new Error(`Cannot decode parameter ${parameter}`);
             })
         );
+        if (!pairs?.[0]?.[1]) {
+            throw new Error("No decoded parameters");
+        }
         const tracks = Array.from({ length: pairs[0][1].length },
             (_, i) => Object.fromEntries(pairs.map(
                 ([parameter, values]) => [parameter, values[i]])
@@ -247,8 +251,9 @@ export default class UploadModal extends Modal {
         });
         const stream = new DecompressionStream("deflate-raw");
         const writer = stream.writable.getWriter();
-        await writer.write(decoded);
-        await writer.close();
+        await writer.ready;
+        writer.write(decoded);
+        writer.close();
 
         const bytes = await this._readStream(stream);
 
@@ -268,12 +273,11 @@ export default class UploadModal extends Modal {
             for (const byte of field) {
                 number = (number << 8) | byte;
             }
-            return number;
+            return this._decodeZigZag(number);
         });
 
         const numbers = [];
         let previous = first * resolution;
-        index++;
         while (index < bytes.length) {
             let number = 0;
             let shift = 0;
@@ -297,7 +301,7 @@ export default class UploadModal extends Modal {
                 number |= (byte & 0x7f) << shift;
                 shift += 7;
             } while ((byte & 0x80) !== 0);
-            number = this._decodeZigZag(number, shift);
+            number = shift === 0 ? number : this._decodeZigZag(number);
 
             number = resolution * (base + number) + previous;
             numbers.push(number);
@@ -308,10 +312,7 @@ export default class UploadModal extends Modal {
         return [...numbers, first * resolution];
     }
 
-    _decodeZigZag(number, shift) {
-        if (shift === 0) {
-            return number;
-        }
+    _decodeZigZag(number) {
         return number % 2 === 0 ? number >> 1 : -((number + 1) >> 1);
     }
 

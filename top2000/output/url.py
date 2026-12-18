@@ -52,7 +52,7 @@ class URL(Format):
         )
         website = str(self._settings.get(output_format, {}).get("website", ""))
         url = f"{website}#/upload/{anchor}"
-        LOGGER.info("URL: %s", url)
+        LOGGER.info("URL (%s): %s", self._current_year, url)
         LOGGER.debug("Length of URL: %d anchor: %d)", len(url), len(anchor))
 
         return True
@@ -60,9 +60,12 @@ class URL(Format):
     def _check_relevance(
         self, reader: ReaderBase, fields: dict[str, str]
     ) -> bool:
-        track = reader.tracks.get(reader.positions[1][0], {})
         for field in fields:
-            if self._format_original_field(field) in track:
+            field = self._format_original_field(field)
+            if all(
+                field in reader.tracks[position[0]]
+                for position in reader.positions.values()
+            ):
                 return True
         return False
 
@@ -106,7 +109,9 @@ class URL(Format):
             case bool(), _:
                 return 1 if current else 0
             case int(), int():
-                return round((current - previous) / resolution)
+                return round(current / resolution) - round(
+                    previous / resolution
+                )
             case int(), None:
                 return round(current / resolution)
             case _, _:
@@ -126,9 +131,7 @@ class URL(Format):
                 small += 1
             else:
                 payload.append(0xFF)
-                payload += self._encode_varint(
-                    offset << 1 if offset >= 0 else ((-offset << 1) - 1)
-                )
+                payload += self._encode_varint(self._encode_zigzag(offset))
 
         LOGGER.debug(
             "first: %d, base: %d, small: %d, big: %d",
@@ -139,25 +142,13 @@ class URL(Format):
         )
         self._inspect_deltas(values[1:])
 
-        result = b"".join(
-            [
-                *(
-                    b"".join(
-                        (
-                            (length := (number.bit_length() + 7) // 8).to_bytes(
-                                1
-                            ),
-                            number.to_bytes(length),
-                        )
-                    )
-                    for number in (
-                        first,
-                        base,
-                    )
-                ),
-                payload,
-            ]
-        )
+        result = b""
+        for number in (first, base):
+            encoded = self._encode_zigzag(number)
+            length = (encoded.bit_length() + 7) // 8
+            result += b"".join((length.to_bytes(1), encoded.to_bytes(length)))
+
+        result += payload
 
         return (
             urlsafe_b64encode(compress(result, level=9, wbits=-15))
@@ -226,11 +217,19 @@ class URL(Format):
     def _encode_varint(value: int) -> bytearray:
         result = bytearray()
         while value >= 0x80:
-            result.append((value & 0x7F) | 0x80)
+            byte = value & 0x7F
             value >>= 7
+            if value:
+                result.append(byte | 0x80)
+            else:
+                result.append(byte)
 
         result.append(value)
         return result
+
+    @staticmethod
+    def _encode_zigzag(value: int) -> int:
+        return value << 1 if value >= 0 else ((-value << 1) - 1)
 
     @staticmethod
     def _best_base(ds: list[int], width: int = 255) -> int:
