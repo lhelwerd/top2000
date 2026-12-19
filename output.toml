@@ -41,3 +41,16 @@ artist = "artiest"
 title = "titel"
 year = "jaar"
 timestamp = "tijd"
+
+[url]
+
+[url.timestamp]
+website = "https://lhelwerd.github.io/top2000/"
+reverse = true
+dictionary = ""
+
+[url.timestamp.fields]
+timestamp = "delta"
+
+[url.timestamp.resolutions]
+timestamp = 60000

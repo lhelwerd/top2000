@@ -137,6 +137,11 @@ class Format(ABC):
 
         self._last_position = position
 
+    def _format_original_field(self, field: str) -> str:
+        if field in {"album_version", "timestamp"}:
+            return f"{field}{self._current_year}"
+        return field
+
     @staticmethod
     def _find_artist_chart(
         position: int, keys: Sequence[Key], artists: Artists

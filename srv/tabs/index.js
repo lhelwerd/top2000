@@ -1,16 +1,16 @@
 import * as d3 from "d3";
 import { toggleInfoCell } from "../info.js";
-import Upload from "../modal/upload.js";
 
 const ANCHOR_SELECTOR = /^#[a-z][-a-z0-9_:.]*$/;
 
 export default class Tabs {
-    constructor(state, search, scroll, charts) {
+    constructor(state, search, upload, scroll, charts) {
         this.state = state;
         this.locale = this.state.locale;
         this.data = this.state.data;
 
         this.search = search;
+        this.upload = upload;
         this.scroll = scroll;
         this.charts = charts;
 
@@ -202,7 +202,8 @@ export default class Tabs {
         const loadYear = async (d, hash) => {
             const data = await fetch(d);
             if (data.year !== this.data.year) {
-                load(data).enable(load, fetch);
+                const tabs = await load(data);
+                tabs.enable(load, fetch);
             }
             const posNode = this.scroll.scrollYearHash(d, hash);
             if (globalThis.history.state?.expandInfoCell) {
@@ -230,9 +231,6 @@ export default class Tabs {
                     "is-hidden" : ""
             });
         }
-
-        const upload = new Upload(this.state, load, fetch);
-        upload.createModal();
 
         this.tabs.set("charts", {
             icon: () => String.fromCodePoint(0x1f4ca),
@@ -276,7 +274,21 @@ export default class Tabs {
             icon: () => String.fromCodePoint(0x1f4e4),
             text: "",
             container: "#upload",
-            activate: (d) => upload.open(() => this.closeActive(d))
+            activate: (d, hash) => {
+                const hashPrefix = `#/${d}/`;
+                const yearPrefix = `${hashPrefix}${this.data.year}`;
+                if (hash.startsWith(hashPrefix) && !hash.startsWith(yearPrefix)) {
+                    this.upload.loadHash(hash.slice(hashPrefix.length))
+                        .catch(error => {
+                            console.error(error);
+                            globalThis.history.pushState({}, "", yearPrefix);
+                            this.upload.open(() => this.closeActive(d));
+                        });
+                }
+                else {
+                    this.upload.open(() => this.closeActive(d));
+                }
+            }
         });
         this.tabs.set("theme", {
             icon: () => this.state.theme === "dark" ? "\u2600\ufe0f" :
@@ -305,7 +317,7 @@ export default class Tabs {
                 this.locale.code = this.locale.code === "nl" ? "en" : "nl";
                 d3.select("html").attr("lang", this.locale.code);
                 this.closeActive(d);
-                load(this.data).enable(load, fetch);
+                load(this.data).then(tabs => tabs.enable(load, fetch));
             }
         });
 
