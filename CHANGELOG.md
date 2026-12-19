@@ -9,6 +9,7 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Enrich data without overwriting default data via partial upload or URL hash
 - Bulk delete of loaded years in upload dialog with column header (GH-78)
 - Search filter to include tracks from charts of earlier years (GH-69)
 - Toggle to switch between Dutch and English for parts of the web app (GH-13)

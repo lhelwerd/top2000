@@ -68,7 +68,7 @@ export default class Scroll {
                 if (this.startTimer !== null && this.startPos !== null) {
                     this.startTimer.stop();
                     this.createNextTimer(this.startPos,
-                        this.data.tracks[this.startPos].timestamp,
+                        this.data.getRawField("timestamp", this.startPos),
                         this.getCurrentDate()
                     );
                 }
