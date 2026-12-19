@@ -23,6 +23,7 @@ const state = {
     autoscroll: true,
     theme: theme.matches ? "dark" : "light",
     yearSearch: {},
+    selectedYearSearch: new Set(),
     yearData: {},
     uploadData: {},
     data: defaultData,
