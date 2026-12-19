@@ -11,6 +11,8 @@ export default class Charts {
         this.data = data;
         this.format = format;
 
+        const hasTimestamp = data.trackColumns.find(c => c === "timestamp");
+
         this.sources = [
             {
                 id: "max-artist",
@@ -179,12 +181,12 @@ export default class Charts {
             },
             {
                 type: "divider",
-                enabled: () => data.tracks[0].timestamp
+                enabled: () => hasTimestamp
             },
             {
                 id: "long-track",
                 type: "bar",
-                enabled: () => data.tracks[0].timestamp,
+                enabled: () => hasTimestamp,
                 swap: true,
                 source: () => d3.sort(d3.range(data.positions.length),
                     i => -this.getTrackTime(i)
@@ -199,9 +201,9 @@ export default class Charts {
             {
                 id: "daily-tracks",
                 type: "hist",
-                enabled: () => data.tracks[0].timestamp,
-                source: () => d3.map(data.tracks,
-                    track => new Date(track.timestamp).getDate()
+                enabled: () => hasTimestamp,
+                source: () => d3.map(data.positions,
+                    (_, i) => new Date(data.getRawField("timestamp", i)).getDate()
                 ),
                 binCount: 7,
                 x: bin => `${bin.x0}\u2014${bin.x1 > 31 ? 1 : bin.x1}`
@@ -209,9 +211,9 @@ export default class Charts {
             {
                 id: "hourly-tracks",
                 type: "hist",
-                enabled: () => data.tracks[0].timestamp,
-                source: () => d3.map(data.tracks,
-                    track => new Date(track.timestamp).getHours()
+                enabled: () => hasTimestamp,
+                source: () => d3.map(data.positions,
+                    (_, i) => new Date(data.getRawField("timestamp", i)).getHours()
                 ),
                 binCount: 24,
                 xFormat: bin => bin.x0
@@ -320,17 +322,19 @@ export default class Charts {
     getTrackTime(i) {
         const next = i + this.data.direction;
         if (!(next in this.data.tracks)) {
-            return new Date(this.data.year + 1, 0) - this.data.tracks[i].timestamp;
+            return new Date(this.data.year + 1, 0) - this.data.getRawField("timestamp", i);
         }
-        const nextDate = new Date(this.data.tracks[next].timestamp);
+        const timestamp = this.data.getRawField("timestamp", i);
+        const nextTimestamp = this.data.getRawField("timestamp", next);
+        const nextDate = new Date(nextTimestamp);
         let diff = 0;
-        if (nextDate.getHours() != new Date(this.data.tracks[i].timestamp).getHours()) {
+        if (nextDate.getHours() != new Date(timestamp).getHours()) {
             diff += (nextDate.getMinutes() * 60 + nextDate.getSeconds()) * 1000;
             if (nextDate.getHours() == 0 || nextDate.getHours() >= 6) {
                 diff *= 2;
             }
         }
-        return this.data.tracks[next].timestamp - this.data.tracks[i].timestamp - diff;
+        return nextTimestamp - timestamp - diff;
     };
 
     createHistChart(chart) {

@@ -187,8 +187,9 @@ export default class Scroll {
         const now = this.getCurrentDate();
         const previous = i - this.data.direction;
         const next = i + this.data.direction;
-        const isCurrent = d.timestamp <= now && (
-            next in this.data.tracks ? this.data.tracks[next].timestamp > now :
+        const timestamp = this.data.getRawField("timestamp", i);
+        const isCurrent = timestamp <= now && (
+            next in this.data.tracks ? this.data.getRawField("timestamp", next) > now :
                 new Date(this.data.year + 1, 0) > now
         );
         d3.select(nodes[i]).classed("is-selected", isCurrent);
@@ -205,9 +206,9 @@ export default class Scroll {
             }
             this.setNextCurrent(next, i, nodes, now);
         }
-        else if (!(previous in this.data.tracks) && d.timestamp > now) {
+        else if (!(previous in this.data.tracks) && timestamp > now) {
             this.setNextCurrent(i, i, nodes, now);
-            this.createNextTimer(i, d.timestamp, now);
+            this.createNextTimer(i, timestamp, now);
         }
         else if (!(next in this.data.tracks)) {
             this.currentTimer = null;
@@ -233,7 +234,7 @@ export default class Scroll {
                 }
                 next += this.data.direction;
             }
-        }, Math.max(this.data.tracks[next].timestamp - now, 0) + currentUpdateDelay);
+        }, Math.max(this.data.getRawField("timestamp", next) - now, 0) + currentUpdateDelay);
     }
 
     createNextTimer(pos, timestamp, now) {

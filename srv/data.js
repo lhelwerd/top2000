@@ -144,6 +144,15 @@ export default class Data {
         );
     }
 
+    getRawField(field, pos) {
+        for (const data of Object.values(this._extraData)) {
+            if (field in data.tracks[pos]) {
+                return data.tracks[pos][field];
+            }
+        }
+        return this.tracks[pos][field];
+    }
+
     findTrack(pos, field = "tracks") {
         return this[field][this.reverse ? this.tracks.length - pos : pos - 1];
     }
