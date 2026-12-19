@@ -19,6 +19,8 @@ const symbolEmoji = [
 ];
 
 export class Info {
+    chartLength = 0;
+
     constructor({ state, scroll, search }, pos, cell, d) {
         this.state = state;
         this.data = state.data;
@@ -31,7 +33,6 @@ export class Info {
         this.cell = cell;
         this.track = d;
 
-        this.chartLength = 0;
         this.artists = new Set();
         this.artistPositions = new Set();
 

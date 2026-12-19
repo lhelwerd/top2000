@@ -129,7 +129,7 @@ export default class Data {
 
     getField(field, pos, track = null, keys = null) {
         for (const data of Object.values(this._extraData)) {
-            const result = data.getField(field, pos, track, keys);
+            const result = data.getField(field, pos);
             if (result !== "") {
                 return result;
             }
