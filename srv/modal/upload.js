@@ -252,10 +252,13 @@ export default class UploadModal extends Modal {
         const stream = new DecompressionStream("deflate-raw");
         const writer = stream.writable.getWriter();
         await writer.ready;
-        writer.write(decoded);
-        writer.close();
+        const write = (async () => {
+            await writer.write(decoded);
+            await writer.close();
+        })();
 
         const bytes = await this._readStream(stream);
+        await write;
 
         let index = 0;
         const [first, base] = ["first", "base"].map((value) => {

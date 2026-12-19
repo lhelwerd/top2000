@@ -282,6 +282,7 @@ export default class Tabs {
                         .catch(error => {
                             console.error(error);
                             globalThis.history.pushState({}, "", yearPrefix);
+                            this.upload.open(() => this.closeActive(d));
                         });
                 }
                 else {
