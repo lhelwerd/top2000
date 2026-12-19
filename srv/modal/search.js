@@ -112,7 +112,8 @@ export default class SearchModal extends Modal {
             .append("tbody");
 
         const performSearch = (text) => {
-            this.performSearch(results, text, searchOptions, handleClick, getYears()).catch(error => console.log(error));
+            this.performSearch(results, text, searchOptions, handleClick, getYears())
+                .catch(error => console.error(error));
             input.node().scrollIntoView({
                 behavior: "instant", block: "center", container: "nearest"
             });
@@ -165,28 +166,33 @@ export default class SearchModal extends Modal {
             ])
             .join("label")
             .classed("radio", true);
+        const yearBlock = panel.append("div")
+            .classed("panel-block is-hidden", true)
 
         const toggleAdvanced = (hidden = null) => {
             if (hidden === null) {
-                hidden = !years.classed("is-hidden");
+                hidden = !yearBlock.classed("is-hidden");
             }
-            years.classed("is-hidden", hidden);
+            yearBlock.classed("is-hidden", hidden);
             toggle.text(hidden ? "\u25b6" : "\u25bc");
         }
+
+        const toggleRadio = (d, search = true) => {
+            toggleAdvanced(d.hidden);
+            if (d.select) {
+                years.select("input")
+                    .property("checked", v => d.select.has(v));
+                d.select.forEach(y => this.createSearch(y, performSearch));
+                if (search) {
+                    performSearch();
+                }
+            }
+        };
 
         selects.append("input")
             .attr("type", "radio")
             .attr("name", "search-advanced-years-select")
-            .property("checked", d => d.id === "current" ? true : null)
-            .on("change", (ev, d) => {
-                toggleAdvanced(d.hidden);
-                if (d.select) {
-                    years.select("input")
-                        .property("checked", v => d.select.has(v));
-                    d.select.forEach(y => this.createSearch(y, performSearch));
-                    performSearch();
-                }
-            });
+            .on("change", (_, d) => toggleRadio(d));
         selects.append("span")
             .text(d => this.locale.message("search-advanced-years", d.id, d.id));
 
@@ -195,16 +201,18 @@ export default class SearchModal extends Modal {
             .on("click", () => toggleAdvanced())
             .text("\u25b6");
 
-        const years = panel.selectAll("label.panel-block")
+        const years = yearBlock.append("div")
+            .classed("checkboxes", true)
+            .selectAll("label")
             .data(values)
             .join("label")
-            .classed("panel-block is-hidden", true);
+            .classed("checkbox", true);
         years.append("input")
             .attr("type", "checkbox")
             .attr("name", "search-advanced-years")
-            .property("checked", d => d === this.data.year ? true : null)
+            .property("checked", d => d === this.data.year || this.state.selectedYearSearch.has(d) ? true : null)
             .on("change", (ev, d) => {
-                selects.filter(d => d.id === "custom")
+                selects.filter(s => s.id === "custom")
                     .select("input")
                     .property("checked", true);
                 if (ev.target.checked) {
@@ -214,6 +222,22 @@ export default class SearchModal extends Modal {
             });
         years.append("span")
             .text(d => d);
+
+        const selectRadio = (radio) => toggleRadio(radio.select("input")
+            .property("checked", true).datum(), false
+        );
+        const selectedRadio = selects.filter(d => d.select &&
+            d.select.size === this.state.selectedYearSearch.size &&
+            d.select.isSupersetOf(this.state.selectedYearSearch)
+        );
+        if (selectedRadio.empty()) {
+            selectRadio(selects.filter(d => d.id === (
+                this.state.selectedYearSearch.size ? "custom" : "current"
+            )));
+        }
+        else {
+            selectRadio(selectedRadio);
+        }
 
         return () => years.selectAll("input:checked").data();
     }
@@ -229,6 +253,7 @@ export default class SearchModal extends Modal {
         if (years === null) {
             years = [this.data.year];
         }
+        this.state.selectedYearSearch = new Set(years);
         const docs = [];
         const yearData = Object.fromEntries(
             await Promise.all(years.map(async (year) => [year, await this.fetch(year)]))

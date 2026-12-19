@@ -21,6 +21,8 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Ensure search dialog does not become too long with overflowing content and 
+  background leaking through (GH-84)
 - Keep track of active tab and scroll of container after closing container, also 
   if the container was hidden or not loaded before
 - Use enriched upload data for latest year when switching to it from another 
