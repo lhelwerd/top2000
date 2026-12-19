@@ -75,8 +75,13 @@ def main(argv: list[str] | None = None) -> int:
         print("Second JSON defaults to output-sorted.json", file=sys.stderr)
         return 0
 
-    one = Path(argv[0])
-    two = Path(argv[1] if len(argv) >= 2 else "output-sorted.json")
+    one = Path(argv[0]).resolve()
+    two = Path(argv[1] if len(argv) >= 2 else "output-sorted.json").resolve()
+    root = Path(__file__).resolve().parent.parent
+    if not one.is_relative_to(root) or not two.is_relative_to(root):
+        print(f"JSON files must be within {root}", file=sys.stderr)
+        return 1
+
     errors = 0
     with (
         one.open("r", encoding="utf-8") as first_file,
