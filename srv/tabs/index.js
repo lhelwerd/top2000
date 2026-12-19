@@ -277,7 +277,10 @@ export default class Tabs {
             activate: (d, hash) => {
                 const hashPrefix = `#/${d}/`;
                 const yearPrefix = `${hashPrefix}${this.data.year}`;
-                if (hash.startsWith(hashPrefix) && !hash.startsWith(yearPrefix)) {
+                if (hash.startsWith(hashPrefix) &&
+                    !hash.startsWith(yearPrefix) &&
+                    !/^#\/upload\/\w+\/\d{4}(?:\/|$)/.test(hash)
+                ) {
                     this.upload.loadHash(hash.slice(hashPrefix.length))
                         .catch(error => {
                             console.error(error);
