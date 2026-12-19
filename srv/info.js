@@ -368,7 +368,8 @@ export class Info {
                 }
                 else {
                     cell.text(this.data.getField(this.data.artistColumns[i],
-                        d, this.data.findTrack(d),
+                        this.data.getPositionIndex(d),
+                        this.data.findTrack(d),
                         typeof keys === "string" ? [[keys, ""]] : keys[i]
                     ));
                 }

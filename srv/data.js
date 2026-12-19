@@ -129,7 +129,7 @@ export default class Data {
 
     getField(field, pos, track = null, keys = null) {
         for (const data of Object.values(this._extraData)) {
-            const result = data.getField(field, pos);
+            const result = data.getField(field, pos, null, keys);
             if (result !== "") {
                 return result;
             }
@@ -139,7 +139,7 @@ export default class Data {
         }
         return this.fields[field].field(
             track ?? this.tracks[pos],
-            track !== null ? pos : this.positions[pos],
+            this.positions[pos],
             keys ?? this.keys[pos]
         );
     }
@@ -154,7 +154,11 @@ export default class Data {
     }
 
     findTrack(pos, field = "tracks") {
-        return this[field][this.reverse ? this.tracks.length - pos : pos - 1];
+        return this[field][this.getPositionIndex(pos)];
+    }
+
+    getPositionIndex(pos) {
+        return this.reverse ? this.tracks.length - pos : pos - 1;
     }
 
     formatRankChange(d, position) {
