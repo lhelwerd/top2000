@@ -21,6 +21,8 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Scrolling to the final row in the year chart no longer leaves half of the row 
+  outside the view on some browsers (GH-87)
 - Ensure search dialog does not become too long with overflowing content and 
   background leaking through (GH-84)
 - Keep track of active tab and scroll of container after closing container, also 

@@ -167,6 +167,7 @@ table {
     }
 }
 table.main {
+    padding-bottom: 1.5em;
     @include mixins.until($mini) {
         font-size: iv.$size-7;
     }
