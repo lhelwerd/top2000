@@ -16,6 +16,8 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Clicking the currently selected track in the positions will scroll the track 
+  back into view (GH-89)
 - No longer reload the page when the latest year data is enriched or reset in 
   upload dialog (GH-78)
 

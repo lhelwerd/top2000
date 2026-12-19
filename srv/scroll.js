@@ -136,6 +136,7 @@ export default class Scroll {
             const track = this.format.track(current, d);
             this.nextPage.datum(current)
                 .attr("href", d => `#/${this.data.year}/${d}`)
+                .on("click", (_, d) => this.scrollPage(d))
                 .classed("is-hidden", false)
                 .classed("track", true)
                 .text(track);
@@ -159,6 +160,7 @@ export default class Scroll {
                 exit => exit.remove()
             )
             .attr("href", d => `#/${this.data.year}/${d}`)
+            .on("click", (_, d) => this.scrollPage(d))
             .classed("has-background-primary has-text-dark", d => d === current)
             .classed("is-hidden-desktop-only",
                 (d, i) => i !== 0 && d !== current && d % 200 !== 0
@@ -242,6 +244,7 @@ export default class Scroll {
         const day = 24 * 60 * 60 * 1000;
         this.nextPage.datum(this.data.positions[pos])
             .attr("href", d => `#/${this.data.year}/${d}`)
+            .on("click", (_, d) => this.scrollPage(d))
             .classed("is-hidden", false)
             .text(diff > day ? this.locale.formatTimerLong(new Date(diff - day)) :
                 this.locale.formatTimerShort(new Date(diff))
