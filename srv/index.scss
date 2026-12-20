@@ -1,0 +1,52 @@
+@use "./variables" as *;
+@forward "bulma/sass/utilities" with ($fullhd: $fullhd);
+@use "bulma/sass/utilities/mixins" as mixins;
+@forward "bulma/sass/base";
+@forward "bulma/sass/form/tools";
+@forward "bulma/sass/grid/columns";
+@forward "bulma/sass/helpers";
+@forward "bulma/sass/themes";
+
+html, body {
+    touch-action: manipulation;
+}
+
+.column {
+    @include mixins.tablet-only {
+        &.is-narrow-tablet-only {
+            flex: none;
+            width: unset;
+        }
+        &.is-full-tablet-only {
+            flex: none;
+            width: 100%;
+        }
+    }
+    @include mixins.desktop-only {
+        &.is-narrow-desktop-only {
+            flex: none;
+            width: unset;
+        }
+        &.is-full-desktop-only {
+            flex: none;
+            width: 100%;
+        }
+    }
+    @include mixins.widescreen-only {
+        &.is-narrow-widescreen-only {
+            flex: none;
+            width: unset;
+        }
+        &.is-full-widescreen-only {
+            flex: none;
+            width: 100%;
+        }
+    }
+    @include mixins.between($hd, $fullhd) {
+    }
+}
+@include mixins.between($fullhd, $ultrahd) {
+    .is-hidden-fullhd-only {
+        display: none !important;
+    }
+}

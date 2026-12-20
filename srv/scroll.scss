@@ -1,0 +1,75 @@
+@use "./variables" as *;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/mixins" as mixins;
+@forward "bulma/sass/components/pagination";
+
+@keyframes marquee {
+    0%   { transform: translate(0, 0); }
+    100% { transform: translate(-100%, 0); }
+}
+
+.pagination-previous,
+.pagination-next,
+.pagination-link {
+    border-color: iv.$grey;
+    color: iv.$white-ter;
+    padding-left: var(--bulma-pagination-item-padding-left);
+    padding-right: var(--bulma-pagination-item-padding-right);
+}
+#pagination-input {
+    box-sizing: border-box;
+    width: 3.35rem;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+.pagination-next.track:not(.is-hidden) {
+    order: 0;
+    min-width: 100%;
+    width: 0;
+    overflow: hidden;
+    background-color: var(--bulma-danger-dark);
+    color: var(--bulma-danger-bold);
+    html[data-theme="dark"] & {
+      background-color: var(--bulma-danger-dark);
+    }
+    html[data-theme="light"] & {
+      background-color: var(--bulma-danger-light);
+    }
+    @include cv.system-theme($name: "light") {
+        & {
+            background-color: var(--bulma-danger-light);
+        }
+    }
+    @include mixins.mobile {
+        flex-shrink: 0;
+        min-width: 200vw;
+        display: inline-block;
+        animation: marquee 10s linear infinite;
+    }
+}
+input.pagination-next:invalid {
+    border-color: iv.$red;
+}
+
+#pagination {
+    order: 2;
+}
+#pagination-extra {
+    order: 3;
+    @include mixins.between(iv.$desktop, $hd) {
+        order: 1;
+    }
+    &.track {
+        order: 0;
+        min-width: 100%;
+        width: 0;
+        overflow: hidden;
+        @include mixins.mobile {
+            flex-shrink: 0;
+            min-width: 200vw;
+            display: inline-block;
+            padding-left: 100%;
+        }
+    }
+}

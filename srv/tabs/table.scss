@@ -1,0 +1,61 @@
+@use "../variables" as *;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/mixins" as mixins;
+@forward "bulma/sass/elements/table";
+
+table {
+    &.main, &.chart, &.search {
+        & > thead th:first-child, & > tbody > tr:not(.info) > td:first-child {
+            text-align: right;
+        }
+    }
+}
+table.main {
+    padding-bottom: 1.5em;
+    @include mixins.until($mini) {
+        font-size: iv.$size-7;
+    }
+    & > thead {
+        position: sticky;
+        top: 4.92rem;
+        z-index: 10;
+        background-color: inherit;
+        @include mixins.tablet-only {
+            top: 2.45rem;
+        }
+        @include mixins.fullhd {
+            top: 2.46rem;
+        }
+    }
+    .is-selected, .is-hour-start {
+      & > td {
+        border-color: iv.$grey;
+      }
+    }
+    .info {
+        & > td {
+            padding: .25em .25em 1em .5em;
+            & > .columns {
+                max-width: 100vw;
+                & > .column {
+                    max-width: 100vw;
+                }
+            }
+        }
+        .progression {
+            overflow: auto;
+            .x-extra, .y-current-year {
+              stroke-dasharray: 4;
+            }
+        }
+        .container.artist-chart {
+            max-width: fit-content;
+            table.chart {
+                margin: 0 auto;
+                .is-selected {
+                    font-weight: bold;
+                }
+            }
+        }
+    }
+}

@@ -1,4 +1,4 @@
-import "./style.scss";
+import "./index.scss";
 import * as d3 from "d3";
 import currentData from "../output-sorted.json" with { type: "json" };
 
@@ -49,7 +49,7 @@ const load = async (data = defaultData) => {
         .attr("id", "head-container")
         .append("div")
         .attr("id", "head")
-        .classed("columns is-multiline is-gapless is-centered", true);
+        .classed("columns is-multiline is-gapless is-centered is-mobile", true);
 
     const scroll = new Scroll(state, format);
     const search = new Search(state, scroll, fetch);

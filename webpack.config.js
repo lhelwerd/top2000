@@ -154,7 +154,10 @@ const config = {
                             }
                         }
                     }
-                ]
+                ],
+                parser: {
+                    exportType: development ? "style" : "link"
+                }
             }
         ]
     },
@@ -188,6 +191,7 @@ const config = {
             }
         ],
         cssFilename: development ? '[name].css' : '[name].[contenthash].css',
+        cssChunkFilename: development ? '[name].css' : '[name].[contenthash].css',
         filename: '[name].[contenthash].js',
         html: true,
         htmlFilename: '[name].html',

@@ -1,0 +1,14 @@
+@forward "bulma/sass/elements/table";
+@forward "bulma/sass/elements/tag";
+@forward "bulma/sass/form/file";
+
+#upload .file-label {
+    min-width: 100%;
+    text-align: center;
+    .file-cta {
+        border-width: 0.2rem;
+        &.drag {
+            border-style: dashed;
+        }
+    }
+}

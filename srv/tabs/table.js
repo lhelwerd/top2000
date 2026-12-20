@@ -1,5 +1,6 @@
 import * as d3 from "d3";
 import { toggleInfoCell } from "../info.js";
+import "./table.scss";
 
 export default class Table {
     constructor(state, search, scroll) {

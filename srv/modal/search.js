@@ -1,6 +1,7 @@
 import MiniSearch from "minisearch";
 import * as d3 from "d3";
 import Modal from "./index.js";
+import "./search.scss";
 
 export default class SearchModal extends Modal {
     MODAL_ID = "search";

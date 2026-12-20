@@ -1,0 +1,24 @@
+@use "bulma/sass/utilities/mixins" as mixins;
+@forward "bulma/sass/components/dropdown";
+@forward "bulma/sass/elements/button";
+
+#charts {
+   .chart {
+       overflow: auto;
+   }
+    .dropdown {
+        @include mixins.widescreen {
+            &.is-hoverable-widescreen:hover {
+                .dropdown-menu {
+                    display: block;
+                }
+            }
+            &.is-right-widescreen {
+                .dropdown-menu {
+                    left: auto;
+                    right: 0;
+                }
+            }
+        }
+    }
+}

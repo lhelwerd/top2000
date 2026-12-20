@@ -1,4 +1,5 @@
 import * as d3 from "d3";
+import "./index.scss";
 
 export default class Modal {
     closeCallback = null;

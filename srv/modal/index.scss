@@ -1,0 +1,12 @@
+@forward "bulma/sass/components/modal";
+
+.modal {
+    .box {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        .details {
+            overflow: auto;
+        }
+    }
+}
