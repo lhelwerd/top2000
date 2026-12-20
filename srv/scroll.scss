@@ -55,7 +55,7 @@ input.pagination-next:invalid {
 }
 #pagination-extra {
     order: 3;
-    @include mixins.between(iv.$desktop, $hd) {
+    @include mixins.between(iv.$widescreen, $hd) {
         order: 1;
     }
     &.track {
