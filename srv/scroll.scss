@@ -37,9 +37,7 @@
       background-color: var(--bulma-danger-light);
     }
     @include cv.system-theme($name: "light") {
-        & {
-            background-color: var(--bulma-danger-light);
-        }
+        background-color: var(--bulma-danger-light);
     }
     @include mixins.mobile {
         flex-shrink: 0;

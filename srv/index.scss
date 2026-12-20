@@ -42,8 +42,6 @@ html, body {
             width: 100%;
         }
     }
-    @include mixins.between($hd, $fullhd) {
-    }
 }
 @include mixins.between($fullhd, $ultrahd) {
     .is-hidden-fullhd-only {
