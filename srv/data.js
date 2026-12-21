@@ -95,6 +95,9 @@ export default class Data {
 
     addExtraColumns(data) {
         const key = `${data.getColumns()}`;
+        if (this._extraTrackColumns[key]) {
+            return;
+        }
 
         const track = new Set(this.trackColumns);
         const trackColumns = data.trackColumns.filter(c => !track.has(c));
@@ -115,6 +118,8 @@ export default class Data {
         delete this._extraData[key];
         this.trackColumns = this.trackColumns.filter(c => !this._extraTrackColumns[key].has(c));
         this.artistColumns = this.artistColumns.filter(c => !this._extraArtistColumns[key].has(c));
+        delete this._extraTrackColumns[key];
+        delete this._extraArtistColumns[key];
         for (const value of Object.values(this._extraData)) {
             this.addExtraColumns(value);
         }
