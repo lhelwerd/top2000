@@ -12,8 +12,13 @@ table {
 }
 table.main {
     padding-bottom: 1.5em;
-    @include mixins.until($mini) {
+    @include mixins.until($micro) {
         font-size: iv.$size-7;
+    }
+    &:has(> thead > tr > :nth-child(5)) {
+        @include mixins.until($mini) {
+            font-size: iv.$size-7;
+        }
     }
     & > thead {
         position: sticky;
