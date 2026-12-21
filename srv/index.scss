@@ -1,5 +1,9 @@
 @use "./variables" as *;
-@forward "bulma/sass/utilities" with ($fullhd: $fullhd);
+@forward "bulma/sass/utilities" with (
+    $fullhd: $fullhd,
+    $family-primary: $font-family,
+    $family-secondary: $font-family
+);
 @use "bulma/sass/utilities/mixins" as mixins;
 @forward "bulma/sass/base";
 @forward "bulma/sass/form/tools";
@@ -9,6 +13,9 @@
 
 html, body {
     touch-action: manipulation;
+}
+body {
+    font-family: $font-family;
 }
 
 .column {
