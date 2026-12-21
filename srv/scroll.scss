@@ -36,14 +36,16 @@
     html[data-theme="light"] & {
       background-color: var(--bulma-danger-light);
     }
-    @include cv.system-theme($name: "light") {
-        background-color: var(--bulma-danger-light);
-    }
     @include mixins.mobile {
         flex-shrink: 0;
         min-width: 200vw;
         display: inline-block;
         animation: marquee 10s linear infinite;
+    }
+}
+@include cv.system-theme($name: "light") {
+    .pagination-next.track:not(.is-hidden) {
+        background-color: var(--bulma-danger-light);
     }
 }
 input.pagination-next:invalid {

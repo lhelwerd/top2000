@@ -24,9 +24,6 @@ $head-dark: #002442;
     html[data-theme="light"] & {
         background-color: $head-light;
     }
-    @include cv.system-theme($name: "light") {
-        background-color: $head-light;
-    }
     #head {
         width: 100%;
     }
@@ -49,5 +46,10 @@ $head-dark: #002442;
         a .icon:first-child {
             margin-inline-end: 0;
         }
+    }
+}
+@include cv.system-theme($name: "light") {
+    #head-container {
+        background-color: $head-light;
     }
 }
