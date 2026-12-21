@@ -1,5 +1,7 @@
+@use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @forward "bulma/sass/components/panel";
+@forward "bulma/sass/elements/box";
 @forward "bulma/sass/elements/table";
 @forward "bulma/sass/form/checkbox-radio";
 @forward "bulma/sass/form/input-textarea";
@@ -15,6 +17,8 @@
         }
     }
     .panel-heading {
+        background-color: cv.getVar("background");
+        color: cv.getVar("text");
         .radios {
             padding: var(--bulma-column-gap);
             display: flex;

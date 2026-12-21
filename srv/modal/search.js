@@ -133,7 +133,7 @@ export default class SearchModal extends Modal {
         const panel = box.append("div")
             .classed("panel is-size-7", true);
         const heading = panel.append("p")
-            .classed("panel-heading has-background-inherit", true)
+            .classed("panel-heading", true)
             .append("div")
             .classed("columns is-mobile is-vcentered", true);
 

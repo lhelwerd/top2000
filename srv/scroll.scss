@@ -12,8 +12,8 @@
 .pagination-previous,
 .pagination-next,
 .pagination-link {
-    border-color: iv.$grey;
-    color: iv.$white-ter;
+    border-color: cv.getVar("border-weak");
+    color: cv.getVar("text");
     padding-left: var(--bulma-pagination-item-padding-left);
     padding-right: var(--bulma-pagination-item-padding-right);
 }
