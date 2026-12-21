@@ -76,6 +76,11 @@ const config = {
     },
     mode: development ? 'development' : 'production',
     module: {
+        parser: {
+            css: {
+                fontPreload: true
+            }
+        },
         rules: [
             {
                 type: 'json',
@@ -154,7 +159,14 @@ const config = {
                             }
                         }
                     }
-                ]
+                ],
+                parser: {
+                    exportType: development ? "style" : "link"
+                }
+            },
+            {
+                test: /\.(woff2?|eot|ttf|otf)$/i,
+                type: "asset/resource"
             }
         ]
     },
@@ -181,6 +193,7 @@ const config = {
         }
     },
     output: {
+        assetModuleFilename: development ? "fonts/[name][ext]" : "fonts/[name].[contenthash][ext]",
         clean: !development,
         copy: [
             {

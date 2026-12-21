@@ -70,7 +70,7 @@ export default class Table {
         rows.selectAll("td")
             .data((_, i) => new Array(this.data.trackColumns.length + 1).fill(i))
             .join("td")
-            .text((pos, i) => i === this.data.trackColumns.length ? "\u25b6" :
+            .text((pos, i) => i === this.data.trackColumns.length ? "\u25b6\ufe0e" :
                 this.data.getField(this.data.trackColumns[i], pos)
             );
     }

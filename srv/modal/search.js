@@ -174,7 +174,7 @@ export default class SearchModal extends Modal {
                 hidden = !yearBlock.classed("is-hidden");
             }
             yearBlock.classed("is-hidden", hidden);
-            toggle.text(hidden ? "\u25b6" : "\u25bc");
+            toggle.text(hidden ? "\u25b6\ufe0e" : "\u25bc");
         }
 
         const toggleRadio = (d, search = true) => {
@@ -199,7 +199,7 @@ export default class SearchModal extends Modal {
         const toggle = heading.append("div")
             .classed("column is-narrow is-clickable", true)
             .on("click", () => toggleAdvanced())
-            .text("\u25b6");
+            .text("\u25b6\ufe0e");
 
         const years = yearBlock.append("div")
             .classed("checkboxes", true)

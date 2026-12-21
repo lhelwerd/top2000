@@ -515,7 +515,7 @@ export const toggleInfoCell = (context, node, d = null, toggle = true, other = n
             d3.select(node)
                 .classed("is-info", false)
                 .select("td:last-child")
-                .text("\u25b6");
+                .text("\u25b6\ufe0e");
             next.remove();
         }
         return;
