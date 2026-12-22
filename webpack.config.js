@@ -71,8 +71,10 @@ const config = {
         index: './srv/index.js'
     },
     experiments: {
+        asyncFunction: true,
         css: true,
-        html: true
+        html: true,
+        topLevelAwait: true
     },
     mode: development ? 'development' : 'production',
     module: {
