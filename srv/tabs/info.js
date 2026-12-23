@@ -1,6 +1,7 @@
 import * as d3 from "d3";
 import packageInfo from "../../package.json" with { type: "json" };
 import doc from "../../doc/app.nl.md";
+import "./info.scss";
 
 export default class Info {
     constructor({ locale, data }) {

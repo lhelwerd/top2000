@@ -71,8 +71,10 @@ const config = {
         index: './srv/index.js'
     },
     experiments: {
+        asyncFunction: true,
         css: true,
-        html: true
+        html: true,
+        topLevelAwait: true
     },
     mode: development ? 'development' : 'production',
     module: {
@@ -154,7 +156,10 @@ const config = {
                             }
                         }
                     }
-                ]
+                ],
+                parser: {
+                    exportType: development ? "style" : "link"
+                }
             }
         ]
     },
@@ -188,6 +193,7 @@ const config = {
             }
         ],
         cssFilename: development ? '[name].css' : '[name].[contenthash].css',
+        cssChunkFilename: development ? '[name].css' : '[name].[contenthash].css',
         filename: '[name].[contenthash].js',
         html: true,
         htmlFilename: '[name].html',

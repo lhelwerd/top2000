@@ -35,7 +35,8 @@
   },
   "homepage": "https://github.com/lhelwerd/top2000#readme",
   "browserslist": [
-    "defaults"
+    "defaults and fully supports es6-module",
+    "not op_mini all"
   ],
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,0 +1,30 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/mixins" as mixins;
+@forward "bulma/sass/components/panel";
+@forward "bulma/sass/elements/box";
+@forward "bulma/sass/elements/table";
+@forward "bulma/sass/form/checkbox-radio";
+@forward "bulma/sass/form/input-textarea";
+
+#search {
+    @include mixins.mobile {
+        justify-content: start;
+        padding-top: 4rem;
+    }
+    .modal-content {
+        .box {
+            min-height: 26.86rem;
+        }
+    }
+    .panel-heading {
+        background-color: cv.getVar("background");
+        color: cv.getVar("text");
+        .radios {
+            padding: var(--bulma-column-gap);
+            display: flex;
+            label input {
+                margin-inline-end: 0.5em;
+            }
+        }
+    }
+}

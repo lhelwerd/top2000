@@ -1,6 +1,7 @@
 import * as d3 from "d3";
 import Data from "../data.js";
 import Modal from "./index.js";
+import "./upload.scss";
 
 export default class UploadModal extends Modal {
     MODAL_ID = "upload";

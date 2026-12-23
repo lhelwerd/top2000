@@ -1,5 +1,6 @@
 import * as d3 from "d3";
 import changelog from "../../CHANGELOG.md";
+import "./changelog.scss";
 
 export default class Changelog {
     constructor({ locale }) {

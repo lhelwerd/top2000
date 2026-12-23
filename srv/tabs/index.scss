@@ -1,0 +1,55 @@
+@use "../variables" as *;
+@forward "bulma/sass/utilities" with ($fullhd: $fullhd);
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/mixins" as mixins;
+@forward "bulma/sass/components/tabs" with ($tabs-link-padding: 0.5em);
+@forward "bulma/sass/elements/icon";
+@forward "bulma/sass/elements/title";
+@forward "bulma/sass/layout/container";
+@forward "bulma/sass/layout/section";
+
+$head-light: #88bddb;
+$head-dark: #002442;
+#head-container {
+    position: sticky;
+    top: 0px;
+    z-index: 10;
+    max-width: 100vw;
+    overflow: hidden;
+    background-color: $head-dark;
+    html[data-theme="dark"] & {
+        background-color: $head-dark;
+    }
+    html[data-theme="light"] & {
+        background-color: $head-light;
+    }
+    #head {
+        width: 100%;
+    }
+    #tabs {
+        @include mixins.mobile {
+            flex: 0 0 100%;
+            min-width: 0;
+        }
+    }
+    .tabs {
+        ul {
+            flex-shrink: 0;
+            @include mixins.mobile {
+                justify-content: center;
+            }
+            @include mixins.between(iv.$desktop, $fullhd) {
+                justify-content: center;
+            }
+        }
+        a .icon:first-child {
+            margin-inline-end: 0;
+        }
+    }
+}
+@include cv.system-theme($name: "light") {
+    #head-container {
+        background-color: $head-light;
+    }
+}

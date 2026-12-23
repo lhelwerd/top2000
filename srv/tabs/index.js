@@ -1,5 +1,6 @@
 import * as d3 from "d3";
 import { toggleInfoCell } from "../info.js";
+import "./index.scss";
 
 const ANCHOR_SELECTOR = /^#[a-z][-a-z0-9_:.]*$/;
 

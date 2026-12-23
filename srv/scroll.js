@@ -1,5 +1,6 @@
 import * as d3 from "d3";
 import { EXPECTED_POSITIONS } from "./data.js";
+import "./scroll.scss";
 
 const rowsSelector = "table.main > tbody > tr:not(.info)";
 const currentDisplayDelay = 10000;
@@ -21,6 +22,7 @@ export default class Scroll {
 
         this.nav = d3.select("#pagination");
         this.pagination = d3.select("#pagination-list");
+        this.extra = d3.select("#pagination-extra");
         this.nextPage = d3.select("#pagination-next");
 
         this.currentTimer = null;
@@ -32,17 +34,22 @@ export default class Scroll {
     create() {
         this.nav = this.head.append("div")
             .attr("id", "pagination")
-            .classed("column is-full-mobile is-full-desktop-only is-full-widescreen-only", true)
+            .classed("column", true)
             .append("nav")
             .classed("pagination is-centered is-flex-wrap-nowrap", true);
         this.pagination = this.nav.append("ul")
             .attr("id", "pagination-list")
             .classed("pagination-list is-flex-wrap-nowrap", true);
-        this.nextPage = this.nav.append("a")
+        this.extra = this.head.append("div")
+            .attr("id", "pagination-extra")
+            .classed("column is-narrow", true);
+        const extraNav = this.extra.append("nav")
+            .classed("pagination is-centered is-flex-wrap-nowrap", true);
+        this.nextPage = extraNav.append("a")
             .attr("id", "pagination-next")
             .classed("pagination-next is-hidden", true);
 
-        this.input = this.nav.append("input")
+        this.input = extraNav.append("input")
             .attr("id", "pagination-input")
             .classed("pagination-next", true)
             .attr("type", "number")
@@ -134,19 +141,23 @@ export default class Scroll {
             }
             const d = this.data.findTrack(current);
             const track = this.format.track(current, d);
+            this.extra.classed("is-narrow", false)
+                .classed("track", true);
             this.nextPage.datum(current)
                 .attr("href", d => `#/${this.data.year}/${d}`)
                 .on("click", (_, d) => this.scrollPage(d))
                 .classed("is-hidden", false)
                 .classed("track", true)
                 .text(track);
-            this.pagination.classed("is-hidden-tablet", true);
-            this.input.classed("is-hidden-tablet", true);
+            this.pagination.classed("is-hidden-mobile is-hidden-tablet", true);
+            this.input.classed("is-hidden-mobile is-hidden-tablet", true);
             this.title.text(`${String.fromCodePoint(0x1f534)} ${track}`);
             d3.timeout(() => {
+                this.extra.classed("track", false)
+                    .classed("is-narrow", true);
                 this.nextPage.classed("is-hidden", true).text("");
-                this.pagination.classed("is-hidden-tablet", false);
-                this.input.classed("is-hidden-tablet", false);
+                this.pagination.classed("is-hidden-mobile is-hidden-tablet", false);
+                this.input.classed("is-hidden-mobile is-hidden-tablet", false);
                 this.title.text(this.originalTitle);
             }, currentDisplayDelay);
         }
