@@ -35,9 +35,9 @@ export default class Scroll {
         this.nav = this.head.append("div")
             .attr("id", "pagination")
             .classed("column", true)
-            .append("nav")
-            .classed("pagination is-centered is-flex-wrap-nowrap", true);
-        this.pagination = this.nav.append("ul")
+        this.pagination = this.nav.append("nav")
+            .classed("pagination is-centered is-flex-wrap-nowrap", true)
+            .append("ul")
             .attr("id", "pagination-list")
             .classed("pagination-list is-flex-wrap-nowrap", true);
         this.extra = this.head.append("div")
@@ -149,15 +149,15 @@ export default class Scroll {
                 .classed("is-hidden", false)
                 .classed("track", true)
                 .text(track);
-            this.pagination.classed("is-hidden-mobile is-hidden-tablet", true);
-            this.input.classed("is-hidden-mobile is-hidden-tablet", true);
+            this.nav.classed("is-hidden", true);
+            this.input.classed("is-hidden", true);
             this.title.text(`${String.fromCodePoint(0x1f534)} ${track}`);
             d3.timeout(() => {
                 this.extra.classed("track", false)
                     .classed("is-narrow", true);
                 this.nextPage.classed("is-hidden", true).text("");
-                this.pagination.classed("is-hidden-mobile is-hidden-tablet", false);
-                this.input.classed("is-hidden-mobile is-hidden-tablet", false);
+                this.nav.classed("is-hidden", false);
+                this.input.classed("is-hidden", false);
                 this.title.text(this.originalTitle);
             }, currentDisplayDelay);
         }
@@ -253,6 +253,7 @@ export default class Scroll {
     createNextTimer(pos, timestamp, now) {
         const diff = timestamp - now + currentUpdateDelay;
         const day = 24 * 60 * 60 * 1000;
+        this.extra.classed("timer", true);
         this.nextPage.datum(this.data.positions[pos])
             .attr("href", d => `#/${this.data.year}/${d}`)
             .on("click", (_, d) => this.scrollPage(d))
@@ -265,6 +266,7 @@ export default class Scroll {
             if (diff < elapsed) {
                 this.startTimer.stop();
                 this.startPos = null;
+                this.extra.classed("timer", false);
                 this.nextPage.classed("is-hidden", true);
             }
             else {
