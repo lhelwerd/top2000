@@ -55,7 +55,7 @@ const load = async (data = defaultData) => {
     const search = new Search(state, scroll, fetch);
     const upload = new Upload(state, load, fetch);
 
-    await search.createSearch(data.year);
+    void search.createSearch(data.year);
     await upload.loadState();
 
     const charts = new Charts(state, format);
