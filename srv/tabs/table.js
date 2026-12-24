@@ -14,6 +14,7 @@ export default class Table {
     create() {
         const table = d3.select("#container")
             .append("div")
+            .attr("id", "table")
             .append("table")
             .classed("table main is-narrow is-hoverable is-striped is-fullwidth",
                 true
