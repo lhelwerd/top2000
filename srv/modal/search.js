@@ -16,8 +16,6 @@ export default class SearchModal extends Modal {
 
         this.fetch = fetch;
 
-        this.createSearch(this.data.year).catch(error => console.error(error));
-
         this.position = (data, d) => Number.isInteger(d) ?
             data.positions[d] : data.artists[d][0];
         this.artistFields = {
@@ -229,21 +227,19 @@ export default class SearchModal extends Modal {
         years.append("span")
             .text(d => d);
 
-        const selectRadio = (radio) => toggleRadio(radio.select("input")
+        const selectRadio = async (radio) => toggleRadio(radio.select("input")
             .property("checked", true).datum(), false
         );
-        const selectedRadio = selects.filter(d => d.select &&
+        let selectedRadio = selects.filter(d => d.select &&
             d.select.size === this.state.selectedYearSearch.size &&
             d.select.isSupersetOf(this.state.selectedYearSearch)
         );
         if (selectedRadio.empty()) {
-            selectRadio(selects.filter(d => d.id === (
+            selectedRadio = selects.filter(d => d.id === (
                 this.state.selectedYearSearch.size ? "custom" : "current"
-            )));
+            ));
         }
-        else {
-            selectRadio(selectedRadio);
-        }
+        selectRadio(selectedRadio).catch(error => console.log(error));
 
         return () => years.selectAll("input:checked").data();
     }
