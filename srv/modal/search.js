@@ -16,7 +16,7 @@ export default class SearchModal extends Modal {
 
         this.fetch = fetch;
 
-        this.createSearch(this.data.year);
+        this.createSearch(this.data.year).catch(error => console.error(error));
 
         this.position = (data, d) => Number.isInteger(d) ?
             data.positions[d] : data.artists[d][0];
@@ -27,42 +27,44 @@ export default class SearchModal extends Modal {
         };
     }
 
-    createSearch(year, callback = null) {
+    async createSearch(year) {
         if (this.state.yearSearch[year]) {
             return;
         }
-        this.fetch(year).then((data) => {
-            const search = new MiniSearch({
-                fields: ['position', 'artist', 'title'],
-                storeFields: [],
-                extractField: (i, fieldName) => {
-                    if (fieldName === 'id') {
-                        return i;
-                    }
-                    if (fieldName === 'position') {
-                        return this.position(data, i);
-                    }
-                    if (fieldName === 'title') {
-                        return Number.isInteger(i) ? data.tracks[i].title : "";
-                    }
-                    return Number.isInteger(i) ? data.tracks[i][fieldName] :
-                        data.findTrack(data.artists[i][0])[fieldName];
+        const data = await this.fetch(year);
+        const search = new MiniSearch({
+            fields: ['position', 'artist', 'title'],
+            storeFields: [],
+            extractField: (i, fieldName) => {
+                if (fieldName === 'id') {
+                    return i;
                 }
-            });
+                if (fieldName === 'position') {
+                    return this.position(data, i);
+                }
+                if (fieldName === 'title') {
+                    return Number.isInteger(i) ? data.tracks[i].title : "";
+                }
+                return Number.isInteger(i) ? data.tracks[i][fieldName] :
+                    data.findTrack(data.artists[i][0])[fieldName];
+            }
+        });
 
-            for (const [key, value] of Object.entries(data)) {
-                if (key === "positions") {
-                    search.addAllAsync(d3.range(value.length));
-                }
-                else if (key === "artists") {
-                    search.addAllAsync(Object.keys(value));
-                }
+        const promises = [];
+        for (const [key, value] of Object.entries(data)) {
+            let docs = [];
+            if (key === "positions") {
+                docs = d3.range(value.length);
             }
-            this.state.yearSearch[year] = search;
-            if (callback) {
-                callback();
+            else if (key === "artists") {
+                docs = Object.keys(value);
             }
-        }).catch(error => console.error(error));
+            if (docs.length) {
+                promises.push(search.addAllAsync(docs));
+            }
+        }
+        await Promise.all(promises);
+        this.state.yearSearch[year] = search;
     }
 
     createContent(modal, container) {
@@ -178,12 +180,15 @@ export default class SearchModal extends Modal {
             toggle.text(hidden ? "\u25b6" : "\u25bc");
         }
 
-        const toggleRadio = (d, search = true) => {
+        const toggleRadio = async (d, search = true) => {
             toggleAdvanced(d.hidden);
             if (d.select) {
                 years.select("input")
                     .property("checked", v => d.select.has(v));
-                d.select.forEach(y => this.createSearch(y, performSearch));
+                await Promise.all([...d.select].map(async (y) => {
+                    await this.createSearch(y);
+                    performSearch();
+                }));
                 if (search) {
                     performSearch();
                 }
@@ -212,12 +217,12 @@ export default class SearchModal extends Modal {
             .attr("type", "checkbox")
             .attr("name", "search-advanced-years")
             .property("checked", d => d === this.data.year || this.state.selectedYearSearch.has(d) ? true : null)
-            .on("change", (ev, d) => {
+            .on("change", async (ev, d) => {
                 selects.filter(s => s.id === "custom")
                     .select("input")
                     .property("checked", true);
                 if (ev.target.checked) {
-                    this.createSearch(d, performSearch);
+                    await this.createSearch(d);
                 }
                 performSearch();
             });
