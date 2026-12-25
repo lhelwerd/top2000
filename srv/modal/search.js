@@ -137,36 +137,43 @@ export default class SearchModal extends Modal {
             .append("div")
             .classed("columns is-mobile is-vcentered", true);
 
-        heading.append("span")
+        heading.append("div")
             .classed("column is-narrow", true)
             .text(this.locale.message("search", "advanced-years"));
 
-        const selects = heading.append("span")
-            .classed("column radios", true)
-            .selectAll("label")
+        const custom = {
+            id: "custom",
+            hidden: false,
+            class: "is-success"
+        };
+        const selects = heading.append("div")
+            .classed("column", true)
+            .append("div")
+            .classed("buttons has-addons", true)
+            .selectAll("button")
             .data([
                 {
                     id: "current",
                     hidden: true,
                     select: new Set([this.data.year]),
+                    class: "is-info"
                 },
                 {
                     id: "previous",
                     hidden: true,
                     select: new Set([this.data.year, this.data.year - 1]),
+                    class: "is-link"
                 },
                 {
                     id: "all",
                     hidden: true,
                     select: new Set(values),
+                    class: "is-primary"
                 },
-                {
-                    id: "custom",
-                    hidden: false,
-                },
+                custom
             ])
-            .join("label")
-            .classed("radio", true);
+            .join("button")
+            .classed("button", true);
         const yearBlock = panel.append("div")
             .classed("panel-block is-hidden", true)
 
@@ -178,7 +185,10 @@ export default class SearchModal extends Modal {
             toggle.text(hidden ? "\u25b6" : "\u25bc");
         }
 
-        const toggleRadio = async (d, search = true) => {
+        const toggleButton = async (d, search = true) => {
+            selects.attr("class", b => b.id === d.id ?
+                `button is-selected ${b.class}` : "button"
+            );
             toggleAdvanced(d.hidden);
             if (d.select) {
                 years.select("input")
@@ -193,10 +203,9 @@ export default class SearchModal extends Modal {
             }
         };
 
-        selects.append("input")
-            .attr("type", "radio")
-            .attr("name", "search-advanced-years-select")
-            .on("change", (_, d) => toggleRadio(d));
+        selects.on("click", (_, d) => toggleButton(d)
+            .catch(error => console.error(error))
+        );
         selects.append("span")
             .text(d => this.locale.message("search-advanced-years", d.id, d.id));
 
@@ -216,9 +225,7 @@ export default class SearchModal extends Modal {
             .attr("name", "search-advanced-years")
             .property("checked", d => d === this.data.year || this.state.selectedYearSearch.has(d) ? true : null)
             .on("change", async (ev, d) => {
-                selects.filter(s => s.id === "custom")
-                    .select("input")
-                    .property("checked", true);
+                await toggleButton(custom);
                 if (ev.target.checked) {
                     await this.createSearch(d);
                 }
@@ -227,19 +234,17 @@ export default class SearchModal extends Modal {
         years.append("span")
             .text(d => d);
 
-        const selectRadio = async (radio) => toggleRadio(radio.select("input")
-            .property("checked", true).datum(), false
-        );
-        let selectedRadio = selects.filter(d => d.select &&
+        let selectedButton = selects.filter(d => d.select &&
             d.select.size === this.state.selectedYearSearch.size &&
             d.select.isSupersetOf(this.state.selectedYearSearch)
         );
-        if (selectedRadio.empty()) {
-            selectedRadio = selects.filter(d => d.id === (
+        if (selectedButton.empty()) {
+            selectedButton = selects.filter(d => d.id === (
                 this.state.selectedYearSearch.size ? "custom" : "current"
             ));
         }
-        selectRadio(selectedRadio).catch(error => console.log(error));
+        toggleButton(selectedButton.datum())
+            .catch(error => console.log(error));
 
         return () => years.selectAll("input:checked").data();
     }
