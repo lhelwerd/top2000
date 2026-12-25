@@ -16,6 +16,8 @@ export default class SearchModal extends Modal {
 
         this.fetch = fetch;
 
+        this.concurrency = 0;
+
         this.position = (data, d) => Number.isInteger(d) ?
             data.positions[d] : data.artists[d][0];
         this.artistFields = {
@@ -85,6 +87,9 @@ export default class SearchModal extends Modal {
             if (event.key === "Escape") {
                 this.close();
             }
+            else if (event.key === "Enter" && !event.isComposing) {
+                input.node().blur();
+            }
         });
     }
 
@@ -92,7 +97,7 @@ export default class SearchModal extends Modal {
         const box = container.append("div")
             .classed("box", true);
         const control = box.append("p")
-            .classed("control has-icons-left", true);
+            .classed("control has-icons-left is-large", true);
         const input = control.append("input")
             .classed("input is-large", true)
             .attr("type", "search");
@@ -100,9 +105,7 @@ export default class SearchModal extends Modal {
             .classed("icon is-left", true)
             .text(String.fromCodePoint(0x1f50e));
 
-        const getYears = advanced && this.data.old_data_available ?
-            this.createAdvanced(box, () => performSearch(input.node().value)) :
-            () => [this.data.year];
+        const filters = box.append("div");
 
         const results = box.append("div")
             .classed("details", true)
@@ -112,16 +115,34 @@ export default class SearchModal extends Modal {
             )
             .append("tbody");
 
-        const performSearch = (text) => {
-            this.performSearch(results, text, searchOptions, handleClick, getYears())
-                .catch(error => console.error(error));
+        const performSearch = async (text, promise = Promise.resolve()) => {
+            if (text === "") {
+                this.fillSearchResults(results, text, [], handleClick, {});
+            }
+            else {
+                this.concurrency++;
+                control.classed("is-loading", true);
+                await promise;
+                await this.performSearch(results, text, searchOptions, handleClick, getYears());
+                this.concurrency--;
+                control.classed("is-loading", this.concurrency > 0);
+            }
             input.node().scrollIntoView({
                 behavior: "instant", block: "center", container: "nearest"
             });
         };
         input.on("input", (event) => {
-            performSearch(event.target.value);
+            performSearch(event.target.value)
+                .catch(error => console.error(error));
         });
+
+        const getYears = advanced && this.data.old_data_available ?
+            this.createAdvanced(filters,
+                async (promise = Promise.resolve()) => await performSearch(
+                    input.node().value, promise
+                )
+            ) :
+            () => [this.data.year];
 
         return input;
     }
@@ -193,13 +214,13 @@ export default class SearchModal extends Modal {
             if (d.select) {
                 years.select("input")
                     .property("checked", v => d.select.has(v));
-                await Promise.all([...d.select].map(async (y) => {
-                    await this.createSearch(y);
-                    performSearch();
-                }));
                 if (search) {
-                    performSearch();
+                    await performSearch();
                 }
+                await Promise.all([...d.select].map(async (y) => {
+                    const promise = this.createSearch(y);
+                    await (search ? performSearch(promise) : promise);
+                }));
             }
         };
 
@@ -229,7 +250,7 @@ export default class SearchModal extends Modal {
                 if (ev.target.checked) {
                     await this.createSearch(d);
                 }
-                performSearch();
+                await performSearch();
             });
         years.append("span")
             .text(d => d);
@@ -275,13 +296,16 @@ export default class SearchModal extends Modal {
                 filter: (r) => year === this.data.year || (Number.isInteger(r.id) && years.every(y => y <= year || !data.tracks[r.id][y]))
             }).map(doc => [year, doc]));
         }
+        this.fillSearchResults(results, text, docs, handleClick, yearData);
+    }
+
+    fillSearchResults(results, text, docs, handleClick, yearData) {
         const searchColumns = ["position", "artist", "title"];
-        if (years.length > 1) {
+        if (Object.keys(yearData).length > 1) {
             const weight = ([y, r]) => -(r.score - (this.data.year - y) / (this.data.year - this.data.first_year + 1));
             docs.sort((a, b) => weight(a) - weight(b));
             searchColumns.push("year");
         }
-
         results.selectAll("tr")
             .data(docs.slice(0, 10))
             .join(enter => enter.append("tr")
