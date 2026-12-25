@@ -319,7 +319,7 @@ export default class SearchModal extends Modal {
             .join("td")
             .text(([y, d], i) => {
                 if (searchColumns[i] === "year") {
-                    return y;
+                    return this.state.locale.formatYear(new Date(y, 0));
                 }
                 const data = yearData[y];
                 return Number.isInteger(d) ?
