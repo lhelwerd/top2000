@@ -203,7 +203,9 @@ export default class SearchModal extends Modal {
             }
         };
 
-        selects.on("click", (_, d) => toggleButton(d));
+        selects.on("click", (_, d) => toggleButton(d)
+            .catch(error => console.error(error))
+        );
         selects.append("span")
             .text(d => this.locale.message("search-advanced-years", d.id, d.id));
 
@@ -223,7 +225,7 @@ export default class SearchModal extends Modal {
             .attr("name", "search-advanced-years")
             .property("checked", d => d === this.data.year || this.state.selectedYearSearch.has(d) ? true : null)
             .on("change", async (ev, d) => {
-                toggleButton(custom);
+                await toggleButton(custom);
                 if (ev.target.checked) {
                     await this.createSearch(d);
                 }
