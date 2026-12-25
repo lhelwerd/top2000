@@ -16,6 +16,10 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Search closes the virtual keyboard on mobile devices when the submit button is 
+  pressed (GH-97)
+- The search input indicates with a loading spinner when not all search data or 
+  results have been loaded yet (GH-97)
 - Clicking the currently selected track in the positions will scroll the track 
   back into view (GH-89)
 - No longer reload the page when the latest year data is enriched or reset in 
