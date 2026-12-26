@@ -27,8 +27,11 @@
         .modal-close {
             pointer-events: auto;
             cursor: pointer;
-            margin-top: 0.66em;
-            margin-right: 0.66em;
+            margin-top: 0.6em;
+            margin-right: 0.6em;
+        }
+        &.is-loading::after {
+            inset-inline-end: 2.1em;
         }
     }
     .input {
