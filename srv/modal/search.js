@@ -94,16 +94,19 @@ export default class SearchModal extends Modal {
     }
 
     createBox(container, searchOptions, handleClick, advanced = false) {
-        const box = container.append("div")
+        const box = container.append("search")
             .classed("box", true);
         const control = box.append("p")
-            .classed("control has-icons-left is-large", true);
+            .classed("control has-icons-left has-icons-right is-large", true);
         const input = control.append("input")
             .classed("input is-large", true)
             .attr("type", "search");
         control.append("span")
             .classed("icon is-left", true)
             .text(String.fromCodePoint(0x1f50e));
+        control.append("span")
+            .classed("icon is-right modal-close is-large", true)
+            .on("click", () => this.close());
 
         const filters = box.append("div");
 

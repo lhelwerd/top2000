@@ -1,3 +1,4 @@
+@use "../variables" as *;
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @forward "bulma/sass/components/panel";
@@ -9,21 +10,40 @@
 #search {
     @include mixins.mobile {
         justify-content: start;
-        padding-top: 4rem;
+        & > .modal-close {
+            display: none;
+        }
+        .modal-content {
+            max-height: 100vh;
+        }
     }
     .modal-content {
+        margin: 0;
         .box {
             min-height: 26.86rem;
+        }
+    }
+    .control {
+        .modal-close {
+            pointer-events: auto;
+            cursor: pointer;
+            margin-top: 0.66em;
+            margin-right: 0.66em;
+        }
+    }
+    .input {
+        &::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+            appearance: none;
+            display: none;
         }
     }
     .panel-heading {
         background-color: cv.getVar("background");
         color: cv.getVar("text");
-        .radios {
-            padding: var(--bulma-column-gap);
-            display: flex;
-            label input {
-                margin-inline-end: 0.5em;
+        .button {
+            @include mixins.between($micro, $mini) {
+                font-size: cv.getVar("size-small");
             }
         }
     }
