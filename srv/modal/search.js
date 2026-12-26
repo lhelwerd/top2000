@@ -131,6 +131,7 @@ export default class SearchModal extends Modal {
                 await this.performSearch(results, text, searchOptions, handleClick, getYears());
                 this.concurrency--;
                 control.classed("is-loading", this.concurrency > 0);
+                toggleAdvanced(true);
             }
             input.node().scrollIntoView({
                 behavior: "instant", block: "center", container: "nearest"
@@ -141,13 +142,13 @@ export default class SearchModal extends Modal {
                 .catch(error => console.error(error));
         });
 
-        const getYears = advanced && this.data.old_data_available ?
+        const [getYears, toggleAdvanced] = advanced && this.data.old_data_available ?
             this.createAdvanced(filters,
                 async (promise = Promise.resolve()) => await performSearch(
                     input.node().value, promise
                 )
             ) :
-            () => [this.data.year];
+            [() => [this.data.year], (_) => null];
 
         return input;
     }
@@ -272,7 +273,10 @@ export default class SearchModal extends Modal {
         toggleButton(selectedButton.datum())
             .catch(error => console.log(error));
 
-        return () => years.selectAll("input:checked").data();
+        return [
+            () => years.selectAll("input:checked").data(),
+            toggleAdvanced
+        ];
     }
 
     open(closeCallback = null) {
