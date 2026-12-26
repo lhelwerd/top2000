@@ -16,6 +16,7 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Search on mobile devices integrates the close button in the input (GH-102)
 - Search closes the virtual keyboard on mobile devices when the submit button is 
   pressed (GH-97)
 - The search input indicates with a loading spinner when not all search data or 
