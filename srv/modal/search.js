@@ -115,8 +115,10 @@ export default class SearchModal extends Modal {
             .append("table")
             .classed("table search is-fullwidth is-narrow is-hoverable is-striped",
                 true
-            )
-            .append("tbody");
+            );
+        results.append("thead")
+            .append("tr");
+        results.append("tbody");
 
         const performSearch = async (text, promise = Promise.resolve()) => {
             if (text === "") {
@@ -309,7 +311,13 @@ export default class SearchModal extends Modal {
             docs.sort((a, b) => weight(a) - weight(b));
             searchColumns.push("year");
         }
-        results.selectAll("tr")
+        results.select("thead tr")
+            .selectAll("th")
+            .data(docs.length ? searchColumns : [], c => c)
+            .join("th")
+            .text(c => this.locale.message("columns", c, this.data.fields[c].column));
+        results.select("tbody")
+            .selectAll("tr")
             .data(docs.slice(0, 10))
             .join(enter => enter.append("tr")
                 .classed("is-clickable", true)
