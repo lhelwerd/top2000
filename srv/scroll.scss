@@ -80,4 +80,9 @@ input.pagination-next:invalid {
             min-width: 100%;
         }
     }
+    &.with-current:not(.timer, .track) {
+        @include mixins.between($micro, $mini) {
+            display: none;
+        }
+    }
 }

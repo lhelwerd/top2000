@@ -142,7 +142,7 @@ export default class Scroll {
             const d = this.data.findTrack(current);
             const track = this.format.track(current, d);
             this.extra.classed("is-narrow", false)
-                .classed("track", true);
+                .classed("track with-current", true);
             this.nextPage.datum(current)
                 .attr("href", d => `#/${this.data.year}/${d}`)
                 .on("click", (_, d) => this.scrollPage(d))
