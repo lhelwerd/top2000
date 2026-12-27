@@ -45,9 +45,10 @@ export default class Scroll {
             .classed("column is-narrow", true);
         const extraNav = this.extra.append("nav")
             .classed("pagination is-centered is-flex-wrap-nowrap", true);
-        this.nextPage = extraNav.append("a")
-            .attr("id", "pagination-next")
+        this.nextPage = extraNav.append("div")
             .classed("pagination-next is-hidden", true);
+        this.nextPage.append("a")
+            .attr("id", "pagination-next");
 
         this.input = extraNav.append("input")
             .attr("id", "pagination-input")
@@ -144,10 +145,11 @@ export default class Scroll {
             this.extra.classed("is-narrow", false)
                 .classed("track with-current", true);
             this.nextPage.datum(current)
-                .attr("href", d => `#/${this.data.year}/${d}`)
-                .on("click", (_, d) => this.scrollPage(d))
                 .classed("is-hidden", false)
                 .classed("track", true)
+                .select("a")
+                .attr("href", d => `#/${this.data.year}/${d}`)
+                .on("click", (_, d) => this.scrollPage(d))
                 .text(track);
             this.nav.classed("is-hidden", true);
             this.input.classed("is-hidden", true);
@@ -155,7 +157,7 @@ export default class Scroll {
             d3.timeout(() => {
                 this.extra.classed("track", false)
                     .classed("is-narrow", true);
-                this.nextPage.classed("is-hidden", true).text("");
+                this.nextPage.classed("is-hidden", true);
                 this.nav.classed("is-hidden", false);
                 this.input.classed("is-hidden", false);
                 this.title.text(this.originalTitle);
@@ -255,9 +257,10 @@ export default class Scroll {
         const day = 24 * 60 * 60 * 1000;
         this.extra.classed("timer", true);
         this.nextPage.datum(this.data.positions[pos])
+            .classed("is-hidden", false)
+            .select("a")
             .attr("href", d => `#/${this.data.year}/${d}`)
             .on("click", (_, d) => this.scrollPage(d))
-            .classed("is-hidden", false)
             .text(diff > day ? this.locale.formatTimerLong(new Date(diff - day)) :
                 this.locale.formatTimerShort(new Date(diff))
             );
@@ -271,7 +274,7 @@ export default class Scroll {
             }
             else {
                 globalThis.requestAnimationFrame(() => {
-                    this.nextPage.text(diff - elapsed > day ?
+                    this.nextPage.select("a").text(diff - elapsed > day ?
                         this.locale.formatTimerLong(new Date(diff - elapsed - day)) :
                         this.locale.formatTimerShort(new Date(diff - elapsed))
                     );

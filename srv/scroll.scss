@@ -5,8 +5,8 @@
 @forward "bulma/sass/components/pagination";
 
 @keyframes marquee {
-    0%   { transform: translate(0, 0); }
-    100% { transform: translate(-100%, 0); }
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-100vw); }
 }
 
 .pagination-previous,
@@ -25,22 +25,27 @@
 }
 .pagination-next.track:not(.is-hidden) {
     order: 0;
-    min-width: 100%;
-    width: 0;
+    inset: 0;
+    width: 100%;
     overflow: hidden;
     background-color: var(--bulma-danger-dark);
-    color: var(--bulma-danger-bold);
     html[data-theme="dark"] & {
       background-color: var(--bulma-danger-dark);
     }
     html[data-theme="light"] & {
       background-color: var(--bulma-danger-light);
     }
-    @include mixins.mobile {
-        flex-shrink: 0;
-        min-width: 200vw;
-        display: inline-block;
-        animation: marquee 10s linear infinite;
+    #pagination-next {
+        color: var(--bulma-danger-bold);
+        width: -moz-available;
+        width: -webkit-fill-available;
+        width: stretch;
+        @include mixins.mobile {
+            text-align: right;
+            width: 100vw;
+            display: inline-block;
+            animation: marquee 10s linear infinite;
+        }
     }
 }
 @include cv.system-theme($name: "light") {
