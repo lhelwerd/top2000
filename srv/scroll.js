@@ -46,7 +46,7 @@ export default class Scroll {
         const extraNav = this.extra.append("nav")
             .classed("pagination is-centered is-flex-wrap-nowrap", true);
         this.nextPage = extraNav.append("div")
-            .classed("pagination-next is-hidden", true);
+            .classed("pagination-next is-clickable is-hidden", true);
         this.nextPage.append("a")
             .attr("id", "pagination-next");
 
@@ -147,9 +147,9 @@ export default class Scroll {
             this.nextPage.datum(current)
                 .classed("is-hidden", false)
                 .classed("track", true)
+                .on("click", (_, d) => this.scrollPage(d))
                 .select("a")
                 .attr("href", d => `#/${this.data.year}/${d}`)
-                .on("click", (_, d) => this.scrollPage(d))
                 .text(track);
             this.nav.classed("is-hidden", true);
             this.input.classed("is-hidden", true);
