@@ -3,6 +3,7 @@ import { EXPECTED_POSITIONS } from "./data.js";
 import { sep } from "./format.js";
 
 const chartLimit = 12;
+const yTickCount = 10;
 
 const stroke = d3.scaleOrdinal(d3.schemeTableau10);
 const cycle = stroke.range().length;
@@ -112,25 +113,32 @@ export class Info {
             .attr("width", width)
             .attr("height", height);
         this.svg.append("g")
+            .classed("x", true)
             .attr("transform", `translate(0,${height - marginBottom})`)
             .call(xAxis);
         this.svg.append("g")
-            .classed("x-extra", true)
-            .append("line")
-            .attr("stroke", "currentColor")
-            .attr("x1", this.x(this.years[0]))
-            .attr("x2", width - marginRight);
-        this.svg.append("g")
             .classed("y", true)
             .attr("transform", `translate(${marginLeft},0)`);
-        this.svg.append("g")
-            .classed("y-current-year", true)
-            .append("line")
-            .attr("stroke", "currentColor")
+        const yearLines = this.svg.selectAll("g.y-year")
+            .data(xTicks.slice(1))
+            .join("g")
+            .classed("y-year", true)
+            .classed("y-current-year", d => d.getFullYear() === this.data.year);
+        yearLines.append("line")
             .attr("y1", marginTop)
-            .attr("y2", height - marginBottom);
+            .attr("y2", height - marginBottom)
+            .attr("transform", d => `translate(${this.x(d)},0)`);
         this.updateProgressionLines();
-        column.node().scrollTo(width, 0);
+        yearLines.filter(".y-current-year").node().scrollIntoView({
+            behavior: "smooth",
+            block: "end",
+            container: "all",
+            inline: "center"
+        });
+    }
+
+    xYear(yearIndex = this.currentYearIndex) {
+        return this.x?.(this.years[yearIndex]) ?? 0;
     }
 
     updateProgressionLines() {
@@ -140,24 +148,29 @@ export class Info {
 
         this.y.domain(yDomain);
 
-        this.svg.select("g.x-extra")
-            .classed("is-hidden", maxPosition <= EXPECTED_POSITIONS)
-            .attr("transform", `translate(0,${this.y(EXPECTED_POSITIONS + 1)})`);
-
-        const yTicks = this.y.ticks(10);
+        const yTicks = this.y.ticks(yTickCount);
         yTicks.push(yDomain[1]);
+        console.log(yTicks);
         this.svg.select("g.y")
             .call(d3.axisLeft(this.y)
                 .tickFormat(d3.format(".0f"))
                 .tickValues(yTicks)
             );
 
-        this.svg.select("g.y-current-year")
-            .attr("transform", `translate(${this.x(this.years[this.currentYearIndex])},0)`);
+        this.svg.selectAll("g.x-pos")
+            .data(yTicks, (_, i) => i)
+            .join("g")
+            .classed("x-pos", true)
+            .classed("x-extra", d => d === EXPECTED_POSITIONS)
+            .classed("is-hidden", d => d >= EXPECTED_POSITIONS && maxPosition <= EXPECTED_POSITIONS)
+            .attr("transform", d => `translate(0,${this.y(d)})`)
+            .append("line")
+            .attr("x1", this.xYear(0))
+            .attr("x2", this.xYear(this.years.length - 1));
 
         const line = d3.line()
             .defined(p => p !== undefined)
-            .x((_, i) => this.x(this.years[i]))
+            .x((_, i) => this.xYear(i))
             .y(p => this.y(p))
             .curve(d3.curveMonotoneX);
         this.svg.selectAll("g.lines")
@@ -195,7 +208,7 @@ export class Info {
                 exit => exit.remove()
             )
             .attr("transform",
-                t => `translate(${this.x(this.years[t[1]])},${this.y(t[0])})`
+                t => `translate(${this.xYear(t[1])},${this.y(t[0])})`
             );
         points.select("path")
             .attr("fill", t => stroke(t[2] % cycle))

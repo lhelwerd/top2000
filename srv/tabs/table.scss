@@ -49,8 +49,13 @@ table.main {
         }
         .progression {
             overflow: auto;
-            .x-extra, .y-current-year {
-              stroke-dasharray: 4;
+            .x-pos, .y-year {
+                stroke: iv.$grey;
+                stroke-dasharray: 4 6;
+                &.x-extra, &.y-current-year {
+                    stroke: currentColor;
+                    stroke-dasharray: 4;
+                }
             }
         }
         .container.artist-chart {

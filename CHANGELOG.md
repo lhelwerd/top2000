@@ -18,6 +18,8 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Progression chart has helper lines and scrolls to display the position, also 
+  for charts of earlier years (GH-94)
 - Search on mobile devices integrates the close button in the input (GH-102)
 - Search closes the virtual keyboard on mobile devices when the submit button is 
   pressed (GH-97)
