@@ -504,7 +504,10 @@ export class Info {
             fillSearchChart();
         }
 
-        this.search.createBox(column, searchOptions, handleClick);
+        this.search.createBox(column, searchOptions, {
+            close: false,
+            handleClick
+        });
     }
 }
 

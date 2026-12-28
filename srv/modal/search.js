@@ -68,11 +68,7 @@ export default class SearchModal extends Modal {
     }
 
     createContent(modal, container) {
-        const input = this.createBox(container, {
-            filter: (r) => Number.isInteger(r.id),
-            fuzzy: 0.2,
-            prefix: true
-        }, ([r, y]) => {
+        const handleClick = ([r, y]) => {
             this.fetch(y).then(data => {
                 this.state.autoscroll = false;
                 const position = this.position(data, r.id);
@@ -82,7 +78,16 @@ export default class SearchModal extends Modal {
                 }, "", `#/${y}/${position}`);
                 this.close();
             }).catch(error => console.error(error));
-        }, true);
+        };
+        const input = this.createBox(container, {
+            filter: (r) => Number.isInteger(r.id),
+            fuzzy: 0.2,
+            prefix: true
+        }, {
+            advanced: true,
+            close: true,
+            handleClick,
+        });
         input.on("keydown", (event) => {
             if (event.key === "Escape") {
                 this.close();
@@ -93,20 +98,27 @@ export default class SearchModal extends Modal {
         });
     }
 
-    createBox(container, searchOptions, handleClick, advanced = false) {
+    createBox(container, searchOptions, {
+        advanced = false,
+        close = true,
+        handleClick
+    }) {
         const box = container.append("search")
             .classed("box", true);
         const control = box.append("p")
-            .classed("control has-icons-left has-icons-right is-large", true);
+            .classed("control is-large has-icons-left", true)
+            .classed("has-icons-right", close);
         const input = control.append("input")
             .classed("input is-large", true)
             .attr("type", "search");
         control.append("span")
             .classed("icon is-left", true)
             .text(String.fromCodePoint(0x1f50e));
-        control.append("span")
-            .classed("icon is-right modal-close is-large", true)
-            .on("click", () => this.close());
+        if (close) {
+            control.append("span")
+                .classed("icon is-right modal-close is-large", true)
+                .on("click", () => this.close());
+        }
 
         const filters = box.append("div");
 
