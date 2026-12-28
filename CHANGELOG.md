@@ -9,6 +9,8 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Checkboxes in charts in info cell indicate selection more clearly, with header 
+  option to remove all other tracks, which clears search result tracks (GH-110)
 - Enrich data without overwriting default data via partial upload or URL hash
 - Bulk delete of loaded years in upload dialog with column header (GH-78)
 - Search filter to include tracks from charts of earlier years (GH-69)

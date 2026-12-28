@@ -32,9 +32,10 @@ symbolen betekenen en welke interacties beschikbaar zijn.
 | &#x2b1b;&#xfe0e; | Progressie  | Progressie van ander nummer in huidig jaar |
 | &#x2605;  | Progressie  | Progressie van ander nummer in huidig jaar |
 | &#x25b2;&#xfe0e; | Progressie  | Progressie van ander nummer in huidig jaar |
-| &#x1f501; | Artiestlijst  | Andere nummers toevoegen/weghalen in progressie |
+| &#x1f504; | Artiestlijst  | Andere nummers toevoegen/weghalen in progressie |
 | &#x2935;&#xfe0f; | Artiestlijst  | Nummer lager dan huidig nummer |
 | &#x2934;&#xfe0f; | Artiestlijst  | Nummer hoger dan huidig nummer |
+| &#x1f5d1; | Artiestlijst  | Andere nummers weghalen    |
 | &#x1f5d1; | Upload      | Ingeladen bestand weghalen   |
 | &#x1f517; | Info        | Link naar kop                |
 | &#x1f4c4; | Info        | [Databronnen](#data)         |
@@ -44,7 +45,10 @@ symbolen betekenen en welke interacties beschikbaar zijn.
 | &#x1f9d1;&#x200d;&#x1f4bb; | Info        | Auteur van webapplicatie |
 | &#x1f47e; | Info        | Repository van code          |
 | &#x1fab2; | Info        | Issuetracker van code        |
-| &#x2696;&#xfe0f; | Info        | Licentie van webapplicatie | 
+| &#x2696;&#xfe0f; | Info        | Licentie van webapplicatie |
+| &#x2715;&#xfe0e; | Zoeken      | Zoekveld sluiten      |
+| &#x25b6;  | Zoeken      | Geavanceerde filters (jaren selecteren) tonen |
+| &#x25bc;  | Zoeken      | Geavanceerde filters (jaren selecteren) verbergen |
 
 
 ## Lijst
@@ -101,6 +105,10 @@ staan de artiesten die relevant zijn bij die lijst alsmede het nummer. Mogelijk
 linken deze door naar een databron, zoals Wikipedia, voor achtergrondinformatie 
 of andere details. De lijst zelf bevat net als de hoofdtabel kolommen:
 
+- &#x1f504;: Een indicator van elke rij of ze zijn toegevoegd aan de 
+  progressiegrafiek. Door op de kolomtitel te drukken worden alle nummers 
+  toegevoegd aan de progressiegrafiek, of als ze al waren toegevoegd, weer 
+  weggehaald. Het huidige nummer blijft altijd in de grafiek.
 - `nr.`: De positie van het nummer in de algehele lijst
 - `titel`: De naam van het nummer, met opnieuw informatie over positie ten 
   opzichte van vorige jaren en de positie in de individuele lijst van een 
@@ -108,16 +116,17 @@ of andere details. De lijst zelf bevat net als de hoofdtabel kolommen:
 - `jaar`: Het jaartal van de release van het nummer, volgens de databronnen.
 - `tijd`: Als de lijst informatie heeft over de uitzending, de tijd waarop het 
   nummer wordt uitgezonden.
-- &#x1f501;: Een indicator van elke rij of ze hoger of lager in de lijst staan, 
+- &#x1f5d1;: Een indicator van elke rij of ze hoger of lager in de lijst staan, 
   of als het nummer is geselecteerd, welk symbool voor het huidige jaar wordt 
   gebruikt. Door op het symbool in een rij te drukken springt de gehele lijst 
   naar het nummer met uitgeklapte informatie. Door op de kolomtitel te drukken, 
-  worden alle nummers toegevoegd aan de progressiegrafiek, of als ze al waren 
-  toegevoegd, weer weggehaald. Het huidige nummer blijft altijd in de grafiek.
+  worden alle nummers weggehaald uit de progressiegrafiek. Het huidige nummer 
+  blijft altijd in de grafiek.
 
-Ook door op een rij de drukken, wordt dat nummer toegevoegd of verwijderd uit 
-de grafiek, ter vergelijking met het huidige nummer. De progressiegrafiek staat 
-ook toe om nummers van andere artiesten toe te voegen. Hiervoor is een 
+Ook door op een rij, het vakje in de eerste kolom (maar niet het symbool in de 
+laatste kolom) te drukken, wordt dat nummer toegevoegd of verwijderd uit de 
+grafiek, ter vergelijking met het huidige nummer. De progressiegrafiek staat ook 
+toe om nummers van andere artiesten toe te voegen. Hiervoor is een 
 [zoekveld](#zoekveld) beschikbaar. Gekozen artiesten of nummers uit een 
 zoekopdracht worden in een extra lijst getoond en aan de grafiek toegevoegd.
 
@@ -131,10 +140,12 @@ zoekveld wordt benaderd:
 | Tab en kolomtitel | Artiestlijst |
 | ----------------- | ------------ |
 | Dialoogvenster    | Extra lijst  |
-| Sluiten via `Escape`, druk op achtergrond of kruis | Blijft open in paneel |
+| Dialoogvenster neemt zoveel mogelijk ruimte in op klein scherm | Nauwe lijst |
+| Sluiten via `Escape`, achtergrond of &#x2715;&#xfe0e; | Blijft in paneel |
 | Alle velden even relevant | Artiestnaam belangrijker |
 | Alleen individuele nummers | Vindt ook artiesten (met alle nummers) |
 | Scrolt naar nummer met geopend infopaneel | Toont nummer(s) in progressie |
+| Geavanceerde filters voor eerdere jaren | Alleen nummers in huidig jaar |
 
 ### Uploaden
 
