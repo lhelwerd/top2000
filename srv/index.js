@@ -51,12 +51,14 @@ const load = async (data = defaultData) => {
         .attr("id", "head")
         .classed("columns is-multiline is-gapless is-centered is-mobile", true);
 
-    const scroll = new Scroll(state, format);
-    const search = new Search(state, scroll, fetch);
     const upload = new Upload(state, load, fetch);
 
-    void search.createSearch(data.year);
     await upload.loadState();
+
+    const scroll = new Scroll(state, format);
+    const search = new Search(state, scroll, fetch);
+
+    void search.createSearch(state.data.year);
 
     const charts = new Charts(state, format);
     const info = new Info(state);

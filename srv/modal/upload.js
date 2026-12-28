@@ -36,6 +36,9 @@ export default class UploadModal extends Modal {
         if (columns.isSupersetOf(new Set(this.state.data.getColumns()))) {
             this.state.yearData[data.year] = data;
             this.state.uploadData[this.dataKey(data)] = data;
+            if (data.year === this.state.data.year) {
+                this.state.data = data;
+            }
         }
         else {
             const parent = await this.fetch(data.year);
