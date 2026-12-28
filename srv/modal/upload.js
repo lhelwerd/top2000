@@ -84,16 +84,20 @@ export default class UploadModal extends Modal {
             .selectAll("th")
             .data(["year", "columns", "origin", "reset"])
             .join("th")
-            .classed("is-clickable has-text-danger", d => d === "reset")
-            .on("click", (_, d) => {
+            .each((d, i, nodes) => {
+                let cell = d3.select(nodes[i]);
                 if (d === "reset") {
-                    this.state.uploadData = {};
-                    this.state.yearData = {};
-                    this.state.yearSearch = {};
-                    this.update(head, rows, this.state.data.year);
+                    cell = cell.append("a")
+                        .classed("has-text-danger", true)
+                        .on("click", () => {
+                            this.state.uploadData = {};
+                            this.state.yearData = {};
+                            this.state.yearSearch = {};
+                            this.update(head, rows, this.state.data.year);
+                        })
                 }
-            })
-            .text(d => this.state.locale.message("upload", d, d));
+                cell.text(d => this.state.locale.message("upload", d, d));
+            });
         const rows = table.append("tbody");
     }
 
@@ -165,7 +169,7 @@ export default class UploadModal extends Modal {
                     row.append("td")
                         .classed("origin", true);
                     row.append("td")
-                        .classed("is-clickable", true)
+                        .append("a")
                         .on("click", (_, data) => {
                             this.removeData(data);
                             this.update(head, rows, data.year);

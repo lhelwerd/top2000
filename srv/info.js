@@ -36,6 +36,9 @@ export class Info {
         this.artists = new Set();
         this.artistPositions = new Set();
 
+        this.searchArtists = new Set();
+        this.searchPositions = new Set();
+
         this.setupPositions();
     }
 
@@ -299,25 +302,37 @@ export class Info {
         }
     }
 
-    createArtistTable(column) {
+    createArtistTable(column, search = false) {
         const subtable = column.append("table")
             .classed(
                 "table chart is-narrow is-hoverable is-striped is-bordered",
                 true
             );
         subtable.append("thead").append("tr").selectAll("th")
-            .data([...this.data.artistColumns, ""])
+            .data(["", ...this.data.artistColumns, ""])
             .join("th")
             .each((d, i, nodes) => {
                 const cell = d3.select(nodes[i]);
-                if (i === this.data.artistColumns.length) {
+                if (i === 0) {
                     cell.append("a")
                         .on("click", () => {
                             subtable.select("tbody")
                                 .selectAll("tr")
                                 .each(d => this.toggleTrack(d));
                         })
-                        .text(String.fromCodePoint(0x1f501));
+                        .text(String.fromCodePoint(0x1f504));
+                }
+                else if (i === this.data.artistColumns.length + 1) {
+                    cell.append("a")
+                        .on("click", () => {
+                            subtable.select("tbody")
+                                .selectAll("tr")
+                                .each(d => this.removeTrack(d));
+                            if (search) {
+                                this.resetChartSearch(column);
+                            }
+                        })
+                        .text(String.fromCodePoint(0x1f5d1));
                 }
                 else {
                     cell.text(this.locale.message("columns", d, this.data.fields[d].column));
@@ -341,10 +356,18 @@ export class Info {
             .classed("is-clickable", d => d !== position)
             .call(row => this.setTrackSelection(row))
             .selectAll("td")
-            .data(d => new Array(this.data.artistColumns.length + 1).fill(d))
+            .data(d => new Array(this.data.artistColumns.length + 2).fill(d))
             .join(enter => enter.append("td").each((d, i, nodes) => {
                 const cell = d3.select(nodes[i]);
-                if (i === this.data.artistColumns.length) {
+                if (i === 0) {
+                    cell.classed("has-text-centered", true)
+                        .append("input")
+                        .attr("type", "checkbox")
+                        .attr("name", `info-artist-${this.pos}`)
+                        .property("checked", this.positions.has(d))
+                        .property("disabled", d === position);
+                }
+                else if (i === this.data.artistColumns.length + 1) {
                     cell.classed("has-text-centered", true)
                         .append("a")
                         .attr("href", `#/${this.data.year}/${d}`)
@@ -367,36 +390,50 @@ export class Info {
                         .text(this.getChartEmoji(d, position));
                 }
                 else {
-                    cell.text(this.data.getField(this.data.artistColumns[i],
+                    cell.text(this.data.getField(this.data.artistColumns[i - 1],
                         this.data.getPositionIndex(d),
                         this.data.findTrack(d),
-                        typeof keys === "string" ? [[keys, ""]] : keys[i]
+                        typeof keys === "string" ? [[keys, ""]] : keys
                     ));
                 }
             }));
     }
 
     toggleTrack(d) {
-        const position = this.data.positions[this.pos];
-        if (d === position) {
+        if (d === this.data.positions[this.pos]) {
             return;
         }
-        const deleted = this.positions.delete(d);
-        if (deleted) {
-            const index = this.positionIndexes.get(d);
-            this.positionIndexes.delete(d);
-            this.positionIndexes.forEach((value, key) => {
-                if (value > index) {
-                    this.positionIndexes.set(key, value - 1);
-                }
-            });
+        if (this.positions.has(d)) {
+            this.removeTrack(d);
         }
         else {
             this.addPositions(d);
+            this.updateSelection();
         }
-        this.cell.selectAll("table.chart > tbody > tr")
-            .call(row => this.setTrackSelection(row))
-            .select("td:last-child > a")
+    }
+
+    removeTrack(d) {
+        if (d === this.data.positions[this.pos]) {
+            return;
+        }
+        this.positions.delete(d);
+        const index = this.positionIndexes.get(d);
+        this.positionIndexes.delete(d);
+        this.positionIndexes.forEach((value, key) => {
+            if (value > index) {
+                this.positionIndexes.set(key, value - 1);
+            }
+        });
+        this.updateSelection();
+    }
+
+    updateSelection() {
+        const position = this.data.positions[this.pos];
+        const rows = this.cell.selectAll("table.chart > tbody > tr")
+            .call(row => this.setTrackSelection(row));
+        rows.select("td:first-child > input")
+            .property("checked", pos => this.positions.has(pos));
+        rows.select("td:last-child > a")
             .text(pos => this.getChartEmoji(pos, position));
         this.updateProgressionLines();
     }
@@ -431,7 +468,7 @@ export class Info {
             .text(`${String.fromCodePoint(0x1f50e)} `);
         const artistTitle = title.append("span")
             .classed("artist is-size-5", true);
-        const subtable = this.createArtistTable(column);
+        const subtable = this.createArtistTable(column, true);
         subtable.classed("is-hidden", true);
 
         const artists = new Map();
@@ -465,6 +502,7 @@ export class Info {
             if (!this.addPositions(pos)) {
                 return;
             }
+            this.searchPositions.add(pos);
             if (!artists.has(track.max_artist_key)) {
                 artists.set(track.max_artist_key, track.artist);
                 this.addArtistTitle(artistTitle, [track.artist]);
@@ -474,15 +512,17 @@ export class Info {
             fillSearchChart();
         };
         const addArtistSearch = (artist) => {
-            this.artists.add(artist);
+            this.searchArtists.add(artist);
             d3.map(this.data.artists[artist],
                 pos => addSearchChart(pos, this.data.findTrack(pos))
             );
         };
 
         const filter = (r) => Number.isInteger(r.id) ?
-            !this.artistPositions.has(this.data.positions[r.id]) :
-            this.data.artists[r.id].length > 1 && !this.artists.has(r.id);
+            !this.artistPositions.has(this.data.positions[r.id]) &&
+            !this.searchPositions.has(this.data.positions[r.id]) :
+            this.data.artists[r.id].length > 1 && !this.artists.has(r.id) &&
+            !this.searchArtists.has(r.id);
         const searchOptions = {
             boost: { artist: 1.5 },
             filter: filter,
@@ -508,6 +548,18 @@ export class Info {
             close: false,
             handleClick
         });
+    }
+
+    resetChartSearch(column) {
+        column.remove();
+        this.artists = this.artists.difference(this.searchArtists);
+        this.searchArtists = new Set();
+        this.artistPositions = this.artistPositions.difference(this.searchPositions);
+        this.searchPositions = new Set();
+        const chartColumn = this.cell.select(".artists");
+        this.makeChartSearch(chartColumn,
+            chartColumn.select("div")
+        );
     }
 }
 

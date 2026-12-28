@@ -314,7 +314,15 @@ export default class SearchModal extends Modal {
             const data = yearData[year];
             docs.push(...this.state.yearSearch[year].search(text, {
                 ...searchOptions,
-                filter: (r) => year === this.data.year || (Number.isInteger(r.id) && years.every(y => y <= year || !data.tracks[r.id][y]))
+                filter: (r) => {
+                    if (searchOptions.filter && !searchOptions.filter(r)) {
+                        return false;
+                    }
+                    if (year === this.data.year || !Number.isInteger(r.id)) {
+                        return true;
+                    }
+                    return years.every(y => y <= year || !data.tracks[r.id][y]);
+                }
             }).map(doc => [year, doc]));
         }
         this.fillSearchResults(results, text, docs, handleClick, yearData);
