@@ -1,8 +1,24 @@
 @use "bulma/sass/utilities/mixins" as mixins;
+@forward "bulma/sass/components/menu";
 @forward "bulma/sass/elements/box";
 @forward "bulma/sass/elements/content";
+@forward "bulma/sass/helpers/float";
 @forward "bulma/sass/layout/level";
 
+.content .menu ul {
+    list-style: none;
+}
+.menu-label a {
+    color: inherit;
+}
+@include mixins.desktop {
+    .menu {
+        position: relative;
+        z-index: 5;
+        float: right;
+        margin-left: 1.5rem;
+    }
+}
 @include mixins.tablet {
     .level {
         .level-item:not(:last-child)::after {
@@ -11,20 +27,20 @@
     }
 }
 .anchor-title {
-  position: relative;
-  &:hover .anchor-link {
-    opacity: 1;
-  }
-  .anchor-link {
-    position: absolute;
-    font-size: 50%;
-    left: -2.28rem;
-    padding: 0.8em 1.28rem 0.28rem 0;
-    opacity: 0;
-    user-select: none;
-    &:hover, &:active {
-      opacity: 1;
-      pointer-events: all;
+    position: relative;
+    &:hover .anchor-link {
+        opacity: 1;
     }
-  }
+    .anchor-link {
+        position: absolute;
+        font-size: 50%;
+        left: -2.28rem;
+        padding: 0.8em 1.28rem 0.28rem 0;
+        opacity: 0;
+        user-select: none;
+        &:hover, &:active {
+            opacity: 1;
+            pointer-events: all;
+        }
+    }
 }

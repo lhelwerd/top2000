@@ -10,6 +10,7 @@ const development = process.env.NODE_ENV === 'development';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const anchors = new Map();
+const headers = [];
 const escapeReplacements = {
     '&': '&amp;',
     '<': '&lt;',
@@ -90,6 +91,44 @@ const config = {
                     {
                         loader: "markdown-loader",
                         options: {
+                            hooks: {
+                                preprocess(markdown) {
+                                    headers.length = 0;
+                                    return markdown;
+                                },
+                                postprocess(html) {
+                                    const { toc } = headers.reduce((accumulator, header) => {
+                                        const item = `<a href="#${header.anchor}">${header.text}</a>`;
+                                        const close = `${"</li></ul>".repeat(Math.max(0, accumulator.depth - header.depth))}`;
+                                        if (header.depth === 1) {
+                                            accumulator.toc += `${close}
+                                                ${accumulator.depth > 1 ? "</ul>" : ""}
+                                                <p class="menu-label">${item}</p>
+                                                <ul class="menu-list">`;
+                                        }
+                                        else if (header.depth === accumulator.depth) {
+                                            accumulator.toc += `</li>
+                                                <li>${item}`;
+                                        }
+                                        else if (header.depth < accumulator.depth) {
+                                            accumulator.toc += `${close}
+                                                <li>${item}`;
+                                        }
+                                        else {
+                                            accumulator.toc += `
+                                                ${"<ul><li>".repeat(header.depth - accumulator.depth)}${item}`;
+                                        }
+                                        accumulator.depth = header.depth === 1 ? 2 : header.depth;
+                                        return accumulator;
+                                    }, { toc: "", depth: 1 });
+                                    return html.replace('<h2 class="anchor-title"', `
+                                        <aside class="menu box">
+                                            ${toc}
+                                        </aside>
+                                        <h2 class="anchor-title"`
+                                    );
+                                }
+                            },
                             extensions: {
                                 renderers: {
                                     text({ tokens, text, escaped }) {
@@ -123,6 +162,11 @@ const config = {
                                             anchor = `${anchor}-${count}`;
                                         }
                                         anchors.set(anchor, 1);
+                                        headers.push({
+                                            depth,
+                                            anchor,
+                                            text: text.replace(/<[^>]+>/g, '')
+                                        });
                                         return `
                                         <h${depth} class="anchor-title" id="${anchor}">
                                             <a class="anchor-link" href="#${anchor}">

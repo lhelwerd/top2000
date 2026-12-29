@@ -18,6 +18,23 @@ export default class Info {
             .classed("content section", true)
             .html(doc);
 
+        const menu = info.select(".menu");
+        menu.append("p")
+            .classed("menu-label", true)
+            .append("a")
+            .attr("href", "#credits")
+            .text(this.locale.message("info", "credits"))
+        const menuList = menu.append("ul")
+            .classed("menu-list", true);
+        menuList.append("li")
+            .append("a")
+            .attr("href", "#data")
+            .text(this.locale.message("info", "credits-data"));
+        menuList.append("li")
+            .append("a")
+            .attr("href", "#code")
+            .text(this.locale.message("info", "credits-code"));
+
         const credits = info.append("div")
             .attr("id", "credits")
             .classed("section", true);
