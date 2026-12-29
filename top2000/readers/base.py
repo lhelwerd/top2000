@@ -53,6 +53,7 @@ class Credits(TypedDict):
     name: str
     publisher: str
     url: str
+    license: str
     terms: str
 
 

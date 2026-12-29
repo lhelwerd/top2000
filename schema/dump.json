@@ -187,13 +187,17 @@
                     "format": "uri",
                     "description": "URL of the source page."
                 },
+                "license": {
+                    "type": "string",
+                    "description": "License of the source, as an SPDX identifier."
+                },
                 "terms": {
                     "type": "string",
                     "format": "uri",
                     "description": "URL of the terms of use or license of the source."
                 }
             },
-            "required": ["name", "publisher", "url", "terms"]
+            "required": ["name", "publisher", "url", "license", "terms"]
         }
     }
 }

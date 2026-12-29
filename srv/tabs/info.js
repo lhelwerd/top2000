@@ -31,25 +31,56 @@ export default class Info {
         dataSources.append("h2")
             .classed("title is-4", true)
             .text(`${String.fromCodePoint(0x1f4c4)} ${this.locale.message("info", "credits-data")}`);
-        const dataCredits = dataSources.append("div")
+        const isPublicLicense = (spdx) => /^(?!LicenseRef-)[A-Za-z0-9.-]+$/.test(spdx);
+        dataSources.append("div")
             .classed("box", true)
+            .selectAll("div")
+            .data(this.data.getCredits())
+            .join("div")
+            .classed("level", true)
+            .append("div")
+            .classed("level-left", true)
             .selectAll("p")
-            .data(this.data.credits)
-            .join("p");
-        dataCredits.append("span")
-            .text(d => `${d.publisher}.\u00a0`);
-        dataCredits.append("a")
-            .attr("href", d => d.url)
-            .attr("target", "_blank")
-            .text(d => d.name);
-        dataCredits.append("span")
-            .text(" (");
-        dataCredits.append("a")
-            .attr("href", d => d.terms)
-            .attr("target", "_blank")
-            .text(this.locale.message("info", "credits-data-terms"));
-        dataCredits.append("span")
-            .text(")");
+            .data(c => [
+                {
+                    id: "publisher",
+                    icon: String.fromCodePoint(0x1f3e2),
+                    text: c.publisher,
+                    url: new URL(c.url).origin
+                },
+                {
+                    id: "page",
+                    icon: String.fromCodePoint(0x1f4dc),
+                    text: c.name,
+                    url: c.url
+                },
+                {
+                    id: "terms",
+                    icon: String.fromCodePoint(0x1f516),
+                    text: this.locale.message("info", "credits-data-terms"),
+                    url: c.terms
+                },
+                {
+                    id: "license",
+                    icon: `\u2696\ufe0f`,
+                    text: isPublicLicense(c.license) ? c.license :
+                        this.locale.message("info", "credits-data-proprietary"),
+                    url: isPublicLicense(c.license) ?
+                        `https://spdx.org/licenses/${c.license}.html` :
+                        c.terms,
+                }
+            ])
+            .join(enter => {
+                const item = enter.append("p")
+                    .classed("level-item has-text-centered", true)
+                    .append("a")
+                    .attr("href", d => d.url)
+                    .attr("title", d => this.locale.message("info-data-titles", d.id, null));
+                item.append("p")
+                    .text(d => d.icon);
+                item.append("p")
+                    .text(d => d.text);
+            });
 
         const code = credits.append("div")
             .attr("id", "code")
@@ -59,7 +90,7 @@ export default class Info {
             .text(`${String.fromCodePoint(0x1f4bb)} ${this.locale.message("info", "credits-code")}`);
         code.append("div")
             .classed("box", true)
-            .append("nav")
+            .append("div")
             .classed("level", true)
             .append("div")
             .classed("level-left", true)

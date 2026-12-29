@@ -350,6 +350,7 @@ class Wiki(Base):
             "url": urljoin(
                 base, page if oldid == 0 else f"{page}?oldid={oldid}"
             ),
+            "license": "CC-BY-SA-4.0",
             "terms": "https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use",
         }
 

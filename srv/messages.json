@@ -48,6 +48,7 @@
             "credits": "Credits",
             "credits-data": "Data",
             "credits-data-terms": "Terms",
+            "credits-data-proprietary": "All rights reserved",
             "credits-code": "Code",
             "credits-code-bugs": "Issues"
         },
@@ -57,6 +58,12 @@
             "author": "Author profile",
             "homepage": "Code repository",
             "bugs": "Issue tracker",
+            "license": "License"
+        },
+        "info-data-titles": {
+            "publisher": "Publisher",
+            "page": "Source document",
+            "terms": "Terms of use for the data",
             "license": "License"
         },
         "search": {
@@ -131,6 +138,7 @@
             "credits": "Credits",
             "credits-data": "Gegevens",
             "credits-data-terms": "Voorwaarden",
+            "credits-data-proprietary": "Alle rechten voorbehouden",
             "credits-code": "Code",
             "credits-code-bugs": "Problemen"
         },
@@ -140,6 +148,12 @@
             "author": "Auteursprofiel",
             "homepage": "Broncode",
             "bugs": "Storingsmeldingen",
+            "license": "Licentie"
+        },
+        "info-data-titles": {
+            "publisher": "Uitgever",
+            "page": "Brondocument",
+            "terms": "Voorwaarden voor het gebruik van de gegevens",
             "license": "Licentie"
         },
         "search": {

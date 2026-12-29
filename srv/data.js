@@ -158,6 +158,15 @@ export default class Data {
         return this.tracks[pos][field];
     }
 
+    getCredits() {
+        return [
+            ...this.credits,
+            ...Object.values(this._extraData)
+                .filter(d => d.credits)
+                .flatMap(d => d.credits)
+        ];
+    }
+
     findTrack(pos, field = "tracks") {
         return this[field][this.getPositionIndex(pos)];
     }
