@@ -1,9 +1,11 @@
 import * as d3 from "d3";
+import { Tab } from "./index.js";
 import changelog from "../../CHANGELOG.md";
 import "./changelog.scss";
 
-export default class Changelog {
+export default class Changelog extends Tab {
     constructor({ locale }) {
+        super();
         this.locale = locale;
     }
 

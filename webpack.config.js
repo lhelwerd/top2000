@@ -10,6 +10,7 @@ const development = process.env.NODE_ENV === 'development';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const anchors = new Map();
+const resourceAnchors = new Map();
 const headers = [];
 const escapeReplacements = {
     '&': '&amp;',
@@ -87,12 +88,22 @@ const config = {
             {
                 type: "html",
                 test: /\.md$/i,
-                use: [
+                use: ({ resource }) => [
                     {
                         loader: "markdown-loader",
                         options: {
                             hooks: {
                                 preprocess(markdown) {
+                                    resourceAnchors.get(resource)?.forEach(anchor => {
+                                        const count = anchors.get(anchor);
+                                        if (count === 1) {
+                                            anchors.delete(anchor);
+                                        }
+                                        else {
+                                            anchors.set(anchor, count - 1);
+                                        }
+                                    });
+                                    resourceAnchors.set(resource, []);
                                     headers.length = 0;
                                     return markdown;
                                 },
@@ -156,12 +167,15 @@ const config = {
                                         if (/^\d/.test(anchor)) {
                                             anchor = `v${anchor}`;
                                         }
+                                        const localAnchors = resourceAnchors.get(resource);
                                         while (anchors.has(anchor)) {
                                             const count = anchors.get(anchor);
                                             anchors.set(anchor, count + 1);
+                                            localAnchors.push(anchor);
                                             anchor = `${anchor}-${count}`;
                                         }
                                         anchors.set(anchor, 1);
+                                        localAnchors.push(anchor);
                                         headers.push({
                                             depth,
                                             anchor,

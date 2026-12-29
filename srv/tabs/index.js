@@ -4,16 +4,23 @@ import "./index.scss";
 
 const ANCHOR_SELECTOR = /^#[a-z][-a-z0-9_:.]*$/;
 
+export class Tab {
+    create() {
+        throw new Error("Must be implemented by subclass");
+    }
+}
+
 export default class Tabs {
-    constructor(state, search, upload, scroll, charts) {
+    constructor(state, format, scroll, tabs, modals) {
         this.state = state;
         this.locale = this.state.locale;
         this.data = this.state.data;
 
-        this.search = search;
-        this.upload = upload;
+        this.format = format;
         this.scroll = scroll;
-        this.charts = charts;
+
+        this.tabContainers = tabs;
+        this.modals = modals;
 
         this.tabs = new Map();
 
@@ -59,22 +66,14 @@ export default class Tabs {
     updateVisible(content, d, hash) {
         const tab = this.tabs.get(d);
         const active = hash.startsWith(`#/${d}`);
-        if (content.empty() || content.classed("is-hidden")) {
-            if (active && tab.activate) {
-                tab.activate(d, hash);
-                return false;
-            }
-            return false;
-        }
-        if (!active && tab.activate && content.classed("is-active")) {
-            content.classed("is-active", false);
-            return false;
+        if (active && tab.activate) {
+            tab.activate(d, hash);
+            return;
         }
         const scroll = tab.scroll || (() => this.fixContentScroll(content, hash.slice(`#/${d}/`.length)));
         if (active && !tab.activate) {
             scroll(d, hash);
         }
-        return true;
     }
 
     checkActive(content, d, hash) {
@@ -107,6 +106,12 @@ export default class Tabs {
                 )) {
                     return active;
                 }
+                if (content.empty()) {
+                    return active;
+                }
+                if (!active && tab.activate) {
+                    content.classed("is-active", false);
+                }
                 content.classed("is-hidden", !active);
                 return active;
             });
@@ -122,6 +127,16 @@ export default class Tabs {
             .classed("tabs is-boxed", true)
             .append("ul")
             .attr("id", "tabs-list");
+
+        this.scroll.create();
+        this.scroll.updatePagination();
+
+        for (const tab of Object.values(this.tabContainers)) {
+            tab.create();
+        }
+        for (const modal of Object.values(this.modals)) {
+            modal.createModal();
+        }
     }
 
     selectYearIcon(year) {
@@ -152,17 +167,15 @@ export default class Tabs {
         if (activeItem.empty()) {
             return;
         }
+        const active = activeItem.datum();
+        const activeTab = this.tabs.get(active);
+        const content = this.container.select(activeTab.container);
         if (scroll) {
             activeItem.node().scrollIntoView({
                 behavior: "instant",
                 container: "nearest",
                 inline: "center",
             });
-        }
-        const active = activeItem.datum();
-        const activeTab = this.tabs.get(active);
-        const content = this.container.select(activeTab.container);
-        if (scroll) {
             this.updateVisible(content, active, document.location.hash);
         }
         if (activeTab.activate) {
@@ -212,11 +225,27 @@ export default class Tabs {
                     {
                         state: this.state,
                         scroll: this.scroll,
-                        search: this.search
+                        search: this.modals.search
                     },
                     posNode, null, false
                 );
             }
+        };
+
+        const getYearKey = (year) => {
+            if (year === latestYear) {
+                return 'L';
+            }
+            if (year === this.data.year) {
+                return 'J';
+            }
+            if (year === this.data.year - 1) {
+                return 'H';
+            }
+            else if (year === this.data.year + 1) {
+                return 'K';
+            }
+            return null;
         };
 
         for (const index of years) {
@@ -229,7 +258,8 @@ export default class Tabs {
                 year: true,
                 scroll: loadYear,
                 classed: year !== latestYear && (year < this.data.year - 1 || year > this.data.year + 1) ?
-                    "is-hidden" : ""
+                    "is-hidden" : "",
+                key: getYearKey(year)
             });
         }
 
@@ -250,26 +280,30 @@ export default class Tabs {
                 else if (hash.startsWith(hashPrefix)) {
                     chart = hash.slice(hashPrefix.length);
                 }
-                const content = this.charts.select(chart || this.charts.sources[0].id);
+                const charts = this.tabContainers.charts;
+                const content = charts.select(chart || charts.sources[0].id);
                 this.fixContentScroll(content);
-            }
+            },
+            key: 'C'
         });
         this.tabs.set("info", {
             icon: () => "\u2139\ufe0f",
             text: "Info",
-            container: "#info"
+            container: "#info",
+            key: 'I'
         });
         this.tabs.set("changelog", {
             icon: () => String.fromCodePoint(0x1f4c3),
             text: "",
             container: "#tags",
-            classed: "is-hidden"
+            classed: "is-hidden",
         });
         this.tabs.set("search", {
             icon: () => String.fromCodePoint(0x1f50e),
             text: "",
             container: "#search",
-            activate: (d) => this.search.open(() => this.closeActive(d))
+            activate: (d) => this.modals.search.open(() => this.closeActive(d)),
+            key: 'F'
         });
         this.tabs.set("upload", {
             icon: () => String.fromCodePoint(0x1f4e4),
@@ -282,17 +316,18 @@ export default class Tabs {
                     !hash.startsWith(yearPrefix) &&
                     !/^#\/upload\/\w+\/\d{4}(?:\/|$)/.test(hash)
                 ) {
-                    this.upload.loadHash(hash.slice(hashPrefix.length))
+                    this.modals.upload.loadHash(hash.slice(hashPrefix.length))
                         .catch(error => {
                             console.error(error);
                             globalThis.history.pushState({}, "", yearPrefix);
-                            this.upload.open(() => this.closeActive(d));
+                            this.modals.upload.open(() => this.closeActive(d));
                         });
                 }
                 else {
-                    this.upload.open(() => this.closeActive(d));
+                    this.modals.upload.open(() => this.closeActive(d));
                 }
-            }
+            },
+            key: 'U'
         });
         this.tabs.set("theme", {
             icon: () => this.state.theme === "dark" ? "\u2600\ufe0f" :
@@ -306,7 +341,8 @@ export default class Tabs {
                 this.state.theme = this.state.theme === "light" ? "dark" : "light";
                 d3.select("html").attr("data-theme", this.state.theme);
                 this.closeActive(d);
-            }
+            },
+            key: 'M'
         });
         this.tabs.set("language", {
             icon: () => this.locale.code === "nl" ?
@@ -322,7 +358,8 @@ export default class Tabs {
                 d3.select("html").attr("lang", this.locale.code);
                 this.closeActive(d);
                 load(this.data).then(tabs => tabs.enable(load, fetch));
-            }
+            },
+            key: 'E'
         });
 
         const items = this.list.selectAll("li")
@@ -330,9 +367,14 @@ export default class Tabs {
             .join("li");
         const tabLinks = items.append("a")
             .attr("href", d => `#/${d}`)
-            .attr("title", d => this.tabs.get(d).title ||
-                this.locale.message("tabs-title", d, this.tabs.get(d).text || null)
-            );
+            .attr("accesskey", d => this.tabs.get(d).key)
+            .each((d, i, nodes) => {
+                const title = this.tabs.get(d).title ||
+                    this.locale.message("tabs-title", d,
+                        this.tabs.get(d).text || null
+                    );
+                this.format.controlLabel(d3.select(nodes[i]), title);
+            });
         tabLinks.append("span")
             .classed("icon", true)
             .text(d => this.tabs.get(d).icon(d));
@@ -341,7 +383,8 @@ export default class Tabs {
             .text(d => `\u00a0${this.getTabText(d)}`);
 
         this.updateActive();
-        d3.select(globalThis).on("hashchange", () => this.updateActive());
+        d3.select(globalThis)
+            .on("hashchange", () => this.updateActive());
     }
 
     getTabText(d) {

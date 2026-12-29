@@ -6,7 +6,7 @@ export default class Modal {
 
     createModal() {
         d3.select(`#${this.MODAL_ID}`).remove();
-        const modal = d3.select("body").append("div")
+        const modal = d3.select("#container").append("div")
             .attr("id", this.MODAL_ID)
             .classed("modal", true);
         modal.append("div")

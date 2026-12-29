@@ -9,6 +9,7 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Keyboard shortcuts for tabs and some pagination items (GH-52)
 - Table of contents on info and changelog tabs (GH-114)
 - License identifier for data from readers (GH-113)
 - Checkboxes in charts in info cell indicate selection more clearly, with header 
@@ -34,6 +35,7 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Close dialog when anchor is changed
 - Scrolling to the final row in the year chart no longer leaves half of the row 
   outside the view on some browsers (GH-87)
 - Ensure search dialog does not become too long with overflowing content and 

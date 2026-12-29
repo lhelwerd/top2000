@@ -11,4 +11,12 @@ export default class Format {
         }
         return `${position}. ${d.artist} (${d.year})${sep}${d.title}`;
     }
+
+    controlLabel(selection, title) {
+        const node = selection.node();
+        const key = node.accessKeyLabel || node.accessKey;
+        selection.attr("title", key ? `${title} [${key}]` : title)
+            .attr("aria-label", title)
+            .attr("aria-keyshortcuts", key);
+    }
 }

@@ -26,6 +26,11 @@
             "language-nl": "Change language to Dutch",
             "language-en": "Change language to English"
         },
+        "scroll": {
+            "title": "Top 2000",
+            "current-title": "Jump to currently playing track",
+            "input-title": "Enter position to jump to"
+        },
         "charts": {
             "max-artist": "Artists with the most songs",
             "artist-collab": "Most collaborations",
@@ -115,6 +120,11 @@
             "theme-light": "Thema veranderen naar lichte modus",
             "language-nl": "Taal veranderen naar Nederlands",
             "language-en": "Taal veranderen naar Engels"
+        },
+        "scroll": {
+            "title": "Top 2000",
+            "current-title": "Naar huidig nummer springen",
+            "input-title": "Positie invoeren om naar te springen"
         },
         "charts": {
             "max-artist": "Artiesten met meeste nummers",

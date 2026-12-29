@@ -1,4 +1,5 @@
 import * as d3 from "d3";
+import { Tab } from "./index.js";
 import { EXPECTED_POSITIONS } from "../data.js";
 import "./charts.scss";
 
@@ -6,8 +7,9 @@ const CHART_COUNT = 10;
 const stroke = d3.scaleOrdinal(d3.schemeTableau10);
 const cycle = stroke.range().length;
 
-export default class Charts {
+export default class Charts extends Tab {
     constructor({ locale, data }, format) {
+        super();
         this.locale = locale;
         this.data = data;
         this.format = format;

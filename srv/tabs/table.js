@@ -1,9 +1,11 @@
 import * as d3 from "d3";
+import { Tab } from "./index.js";
 import { toggleInfoCell } from "../info.js";
 import "./table.scss";
 
-export default class Table {
+export default class Table extends Tab {
     constructor(state, search, scroll) {
+        super();
         this.state = state;
         this.locale = this.state.locale;
         this.data = this.state.data;
