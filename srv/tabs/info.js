@@ -1,10 +1,12 @@
 import * as d3 from "d3";
+import { Tab } from "./index.js";
 import packageInfo from "../../package.json" with { type: "json" };
 import doc from "../../doc/app.nl.md";
 import "./info.scss";
 
-export default class Info {
+export default class Info extends Tab {
     constructor({ locale, data }) {
+        super();
         this.locale = locale;
         this.data = data;
     }

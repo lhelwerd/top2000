@@ -65,19 +65,12 @@ const load = async (data = defaultData) => {
     const changelog = new Changelog(state);
     const table = new Table(state, search, scroll);
 
-    const tabs = new Tabs(state, search, upload, scroll, charts);
+    const tabs = new Tabs(state, format, scroll,
+        { table, charts, info, changelog },
+        { search, upload }
+    );
 
     tabs.create();
-    scroll.create();
-
-    scroll.updatePagination();
-    table.create();
-    charts.create();
-    info.create();
-    changelog.create();
-
-    search.createModal();
-    upload.createModal();
 
     return tabs;
 };

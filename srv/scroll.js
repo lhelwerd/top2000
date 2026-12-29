@@ -16,7 +16,8 @@ export default class Scroll {
         this.format = format;
 
         this.title = d3.select("title");
-        this.originalTitle = this.title.text();
+        this.originalTitle = this.locale.message("scroll", "title", "Top 2000");
+        this.title.text(this.originalTitle);
         this.container = d3.select("#container");
         this.head = d3.select("#head");
 
@@ -56,6 +57,10 @@ export default class Scroll {
             .attr("type", "number")
             .attr("min", Math.min(this.data.end, this.data.front))
             .attr("max", Math.max(this.data.end, this.data.front))
+            .attr("accesskey", "G")
+            .call(this.format.controlLabel,
+                this.locale.message("scroll", "input-title")
+            )
             .on("change", (event) => {
                 if (event.target.validity.valid) {
                     this.scrollPage(Number(event.target.value));
@@ -184,7 +189,15 @@ export default class Scroll {
             .classed("is-hidden-fullhd",
                 (d, i) => pages.length > pagesCount && i !== 0 && d !== current && d > EXPECTED_POSITIONS && d % 500 !== 0
             )
-            .text(d => d);
+            .text(d => d)
+            .each((d, i, nodes) => {
+                if (d === current) {
+                    this.format.controlLabel(
+                        d3.select(nodes[i]).attr("accesskey", "P"),
+                        this.locale.message("scroll", "current-title")
+                    );
+                }
+            });
     }
 
     isInView(node) {
