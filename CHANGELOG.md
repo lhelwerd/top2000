@@ -9,6 +9,7 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- License identifier for data from readers (GH-113)
 - Checkboxes in charts in info cell indicate selection more clearly, with header 
   option to remove all other tracks, which clears search result tracks (GH-110)
 - Enrich data without overwriting default data via partial upload or URL hash

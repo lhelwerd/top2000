@@ -39,13 +39,16 @@ symbolen betekenen en welke interacties beschikbaar zijn.
 | &#x1f5d1; | Upload      | Ingeladen bestand weghalen   |
 | &#x1f517; | Info        | Link naar kop                |
 | &#x1f4c4; | Info        | [Databronnen](#data)         |
+| &#x1f3e2; | Info        | Uitgever van data            |
+| &#x1f4dc; | Info        | Brondocument van data        |
+| &#x1f516; | Info        | Voorwaarden van data         |
+| &#x2696;&#xfe0f; | Info        | Licentie van data of code |
 | &#x1f4bb; | Info        | [Codebronnen](#code)         |
 | &#x1f5a5; | Info        | Volle naam van webapplicatie |
 | &#x1f3f7; | Info        | Versie van webapplicatie     |
 | &#x1f9d1;&#x200d;&#x1f4bb; | Info        | Auteur van webapplicatie |
 | &#x1f47e; | Info        | Repository van code          |
 | &#x1fab2; | Info        | Issuetracker van code        |
-| &#x2696;&#xfe0f; | Info        | Licentie van webapplicatie |
 | &#x2715;&#xfe0e; | Zoeken      | Zoekveld sluiten      |
 | &#x25b6;  | Zoeken      | Geavanceerde filters (jaren selecteren) tonen |
 | &#x25bc;  | Zoeken      | Geavanceerde filters (jaren selecteren) verbergen |

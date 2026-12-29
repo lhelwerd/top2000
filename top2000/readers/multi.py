@@ -227,5 +227,6 @@ class Years(Base):
             "name": "NPO Radio 2 Top 2000",
             "publisher": "NPO",
             "url": "https://www.nporadio2.nl/top2000",
+            "license": "LicenseRef-NPO",
             "terms": "https://npo.nl/overnpo/algemene-voorwaarden/algemene-voorwaarden-online",
         }
