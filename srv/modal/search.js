@@ -73,11 +73,10 @@ export default class SearchModal extends Modal {
             this.fetch(y).then(data => {
                 this.state.autoscroll = false;
                 const position = this.position(data, r.id);
-                globalThis.history.pushState({
+                this.close({
                     modalClosed: "search",
                     expandInfoCell: true,
-                }, "", this.format.tabUrl(y, { year: true }, { extra: position }));
-                this.close();
+                }, this.format.tabUrl(y, { year: true }, { extra: position }));
             }).catch(error => console.error(error));
         };
         const input = this.createBox(container, {
@@ -284,7 +283,7 @@ export default class SearchModal extends Modal {
             ));
         }
         toggleButton(selectedButton.datum())
-            .catch(error => console.log(error));
+            .catch(error => console.error(error));
 
         return [
             () => years.selectAll("input:checked").data(),

@@ -151,7 +151,6 @@ export class Info {
 
         const yTicks = this.y.ticks(yTickCount);
         yTicks.push(yDomain[1]);
-        console.log(yTicks);
         this.svg.select("g.y")
             .call(d3.axisLeft(this.y)
                 .tickFormat(d3.format(".0f"))

@@ -225,10 +225,9 @@ export default class UploadModal extends Modal {
         };
         await this.addData(data, "url");
         await this.storeState(data.year);
-        globalThis.history.pushState({
-            modalClosed: "upload",
-        }, "", this.format.tabUrl(data.year, { year: true }));
-        this.close();
+        this.close({
+            modalClosed: "upload"
+        }, this.format.tabUrl(data.year, { year: true }));
     }
 
     async _decodeUrl(hash) {

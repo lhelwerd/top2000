@@ -187,16 +187,24 @@ export default class Tabs {
             ));
     }
 
-    closeActive(d) {
-        if (globalThis.history.state?.modalClosed === d) {
+    updateHistoryState(state, url = undefined) {
+        this.state.history = state;
+        globalThis.history.pushState(state, "", url);
+    }
+
+    closeActive(d, state = {}, url = undefined) {
+        this.updateHistoryState(state, url);
+        if (this.state.history.modalClosed === d) {
             this.updateActive(true);
         }
         else {
             const found = this.format.extractHash(document.location.hash);
-            const original = found.original ?? this.data.year;
+            const original = found.original ?? (found.year || this.data.year);
             const tab = this.tabs.get(original);
-            globalThis.history.pushState({}, "",
-                this.format.tabUrl(original, tab, { extra: found.extra })
+            this.updateHistoryState(this.state.history,
+                this.format.tabUrl(original, tab,
+                    `${original}` === found.extra ? {} : { extra: found.extra }
+                )
             );
             const container = tab?.container;
             this.updateActive(container &&
@@ -218,6 +226,7 @@ export default class Tabs {
             }
             const posNode = this.scroll.scrollPage(Number(found.extra) || null);
             if (globalThis.history.state?.expandInfoCell) {
+                this.updateHistoryState({});
                 toggleInfoCell(
                     {
                         format: this.format,
@@ -292,7 +301,9 @@ export default class Tabs {
             icon: () => String.fromCodePoint(0x1f50e),
             text: "",
             container: "#search",
-            activate: (d) => this.modals.search.open(() => this.closeActive(d)),
+            activate: (d) => this.modals.search.open(
+                (state, url) => this.closeActive(d, state, url)
+            ),
             key: 'F'
         });
         this.tabs.set("upload", {
@@ -304,14 +315,18 @@ export default class Tabs {
                     this.modals.upload.loadHash(`${found.original}/${found.extra}`)
                         .catch(error => {
                             console.error(error);
-                            globalThis.history.pushState({}, "",
+                            this.updateHistoryState({},
                                 this.format.tabUrl(d, this.tabs.get(d))
                             );
-                            this.modals.upload.open(() => this.closeActive(d));
+                            this.modals.upload.open(
+                                (state, url) => this.closeActive(d, state, url)
+                            );
                         });
                 }
                 else {
-                    this.modals.upload.open(() => this.closeActive(d));
+                    this.modals.upload.open(
+                        (state, url) => this.closeActive(d, state, url)
+                    );
                 }
             },
             key: 'U'
@@ -372,7 +387,10 @@ export default class Tabs {
         this.updateActive();
         d3.select(globalThis)
             .on("load", () => this.updateActive())
-            .on("hashchange", () => this.updateActive());
+            .on("hashchange", () => {
+                globalThis.history.replaceState(this.state.history, "");
+                this.updateActive();
+            });
     }
 
     getTabText(d) {

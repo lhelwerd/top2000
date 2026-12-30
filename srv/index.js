@@ -26,6 +26,7 @@ const state = {
     selectedYearSearch: new Set(),
     yearData: {},
     uploadData: {},
+    history: {},
     data: defaultData,
     locale: locale,
 };
