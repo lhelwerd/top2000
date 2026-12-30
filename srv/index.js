@@ -31,13 +31,13 @@ const state = {
 };
 state.yearData[defaultData.year] = defaultData;
 
+const format = new Format(state);
+
 theme.addEventListener('change', event => {
     state.theme = event.matches ? "light" : "dark";
     // Toggle the actual theme via tab
-    document.location.hash = "#/theme";
+    document.location.hash = format.tabUrl("theme");
 });
-
-const format = new Format(state);
 
 const load = async (data = defaultData) => {
     state.data = data;

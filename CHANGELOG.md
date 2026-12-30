@@ -35,6 +35,7 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Pagination input box makes main list visible when on another tab (GH-119)
 - Close dialog when anchor is changed
 - Scrolling to the final row in the year chart no longer leaves half of the row 
   outside the view on some browsers (GH-87)

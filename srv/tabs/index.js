@@ -88,22 +88,18 @@ export default class Tabs {
     setActive() {
         const hash = document.location.hash;
         const tab = this.list.selectAll("li");
-        const found = /^#\/(?:(?<year>\d{4})|(?<tab>\w+))(?:\/(?<active>\w+))?/.exec(hash);
-        const activeId = found?.groups?.tab ?? Number(found?.groups?.year);
-        const activeTab = found ? this.tabs.get(activeId) : null;
+        const found = this.format.extractHash(hash);
+        const activeTab = this.tabs.get(found.tab);
         tab.select(".icon")
             .text(d => this.tabs.get(d).icon(d));
-        tab.attr("class",
-            d => d === activeId || d === found?.groups?.active ? "" :
-                this.tabs.get(d).classed
-        )
+        tab.attr("class", d => d === found.tab ? "" : this.tabs.get(d).classed)
             .classed("is-active", d => {
                 const tab = this.tabs.get(d);
                 const content = this.container.select(tab.container);
                 const active = this.checkActive(content, d, hash);
-                if (!active && found && (activeTab?.activate ||
-                    (activeTab?.year && tab.year)
-                )) {
+                if (!active &&
+                    (activeTab?.activate || (activeTab?.year && tab.year))
+                ) {
                     return active;
                 }
                 if (content.empty()) {
@@ -181,18 +177,8 @@ export default class Tabs {
         if (activeTab.activate) {
             return;
         }
-        const activeYear = activeTab.year ? "" : `/${this.data.year}`;
         this.list.selectAll("a")
-            .attr("href", d => {
-                const tab = this.tabs.get(d);
-                if (d === active || tab.year) {
-                    return `#/${d}`;
-                }
-                if (!tab.activate) {
-                    return `#/${d}${activeYear}`;
-                }
-                return `#/${d}/${active}${activeYear}`;
-            });
+            .attr("href", d => this.format.tabUrl(d, this.tabs.get(d), active));
     }
 
     closeActive(d) {
@@ -219,7 +205,8 @@ export default class Tabs {
                 const tabs = await load(data);
                 tabs.enable(load, fetch);
             }
-            const posNode = this.scroll.scrollYearHash(d, hash);
+            const found = this.format.extractHash(hash, d);
+            const posNode = this.scroll.scrollPage(Number(found.extra) || null);
             if (globalThis.history.state?.expandInfoCell) {
                 toggleInfoCell(
                     {
@@ -268,20 +255,13 @@ export default class Tabs {
             text: "Charts",
             container: "#charts",
             scroll: (d, hash) => {
-                let chart = "";
-                const hashPrefix = `#/${d}/`;
-                if (hash.startsWith(`${hashPrefix}${this.data.year}`)) {
-                    chart = hash.slice(`${hashPrefix}${this.data.year}/`.length);
-                }
-                else if (/^#\/charts\/\d{4}(?:\/|$)/.test(hash)) {
-                    void loadYear(Number(hash.substr(hashPrefix.length, 4)), hash);
+                const found = this.format.extractHash(hash, d);
+                if (found.year && found.year !== this.data.year) {
+                    void loadYear(found.year, hash);
                     return;
                 }
-                else if (hash.startsWith(hashPrefix)) {
-                    chart = hash.slice(hashPrefix.length);
-                }
                 const charts = this.tabContainers.charts;
-                const content = charts.select(chart || charts.sources[0].id);
+                const content = charts.select(found.original ?? found.extra ?? charts.sources[0].id);
                 this.fixContentScroll(content);
             },
             key: 'C'
@@ -310,16 +290,14 @@ export default class Tabs {
             text: "",
             container: "#upload",
             activate: (d, hash) => {
-                const hashPrefix = `#/${d}/`;
-                const yearPrefix = `${hashPrefix}${this.data.year}`;
-                if (hash.startsWith(hashPrefix) &&
-                    !hash.startsWith(yearPrefix) &&
-                    !/^#\/upload\/\w+\/\d{4}(?:\/|$)/.test(hash)
-                ) {
-                    this.modals.upload.loadHash(hash.slice(hashPrefix.length))
+                const found = this.format.extractHash(hash, d);
+                if (!found.year && found.original && found.extra) {
+                    this.modals.upload.loadHash(`${found.original}/${found.extra}`)
                         .catch(error => {
                             console.error(error);
-                            globalThis.history.pushState({}, "", yearPrefix);
+                            globalThis.history.pushState({}, "",
+                                this.format.tabUrl(d, this.tabs.get(d), null)
+                            );
                             this.modals.upload.open(() => this.closeActive(d));
                         });
                 }
@@ -366,7 +344,7 @@ export default class Tabs {
             .data(this.tabs.keys())
             .join("li");
         const tabLinks = items.append("a")
-            .attr("href", d => `#/${d}`)
+            .attr("href", d => this.format.tabUrl(d, this.tabs.get(d)))
             .attr("accesskey", d => this.tabs.get(d).key)
             .each((d, i, nodes) => {
                 const title = this.tabs.get(d).title ||

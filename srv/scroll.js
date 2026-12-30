@@ -90,6 +90,10 @@ export default class Scroll {
     }
 
     scrollPage(d) {
+        document.location.hash = this.format.tabUrl(this.data.year,
+            { year: true }, null, d
+        );
+        globalThis.history.pushState({}, "", `#/${this.data.year}/${d}`);
         const posNode = this.scrollPositionRow(d);
         if (posNode) {
             const current = this.nextPage.datum();
