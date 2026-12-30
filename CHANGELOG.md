@@ -147,10 +147,6 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   combine data from a primary reader and extra readers, with more arguments to 
   script entry point for readers, outputs, and old year argument reordering
 
-### Removed
-
-- Dropped support for Python versions before 3.11
-
 ### Changed
 
 - Improve collision detection for tracks in the current year with different 
@@ -167,6 +163,10 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Use rejected track/artist key combination for artist charts, but perform 
   filtering to avoid duplicate charts with a relevance filter, tracks for 
   separator characters and weird splits/combinations of artists
+
+### Removed
+
+- Dropped support for Python versions before 3.11
 
 ### Fixed
 
@@ -243,13 +243,13 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Support for Python 3
 - Read latest year from JSON file and validation of previous year position
 
-### Removed
-
-- Dropped support for Python 2
-
 ### Changed
 
 - Convert to UTF-8 encoding, clean up special characters beforehand
+
+### Removed
+
+- Dropped support for Python 2
 
 ### Fixed
 
