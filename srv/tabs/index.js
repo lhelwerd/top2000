@@ -29,59 +29,63 @@ export default class Tabs {
         this.list = d3.select("#tabs-list");
     }
 
-    fixStickyScroll(element = null) {
-        if (!element?.empty()) {
-            const stickyHeight = this.head.node().scrollHeight +
-                this.container.select("table.main > thead").node().scrollHeight;
-            document.documentElement.scrollBy(0, -stickyHeight);
-            return true;
+    fixAnchorScroll(content, selector) {
+        const element = this.checkAnchorScroll(content, selector);
+        if (element) {
+            element.node().scrollIntoView({
+                behavior: "instant", block: "start", inline: "nearest"
+            });
         }
-        return false;
+        return element;
     }
 
-    fixAnchorScroll(content, selector) {
+    checkAnchorScroll(content, selector) {
         if (ANCHOR_SELECTOR.test(selector)) {
             try {
                 const element = content.select(selector);
                 if (!element.empty()) {
-                    element.node().scrollIntoView(true);
-                    this.fixStickyScroll();
                     return element;
                 }
             }
             catch {
-                return false;
+                return null;
             }
         }
-        return false;
+        return null;
     }
 
     fixContentScroll(content, selector = "") {
         if (!this.fixAnchorScroll(content, `#${selector}`)) {
-            content.node().scrollIntoView(true);
-            this.fixStickyScroll();
+            content.node().scrollIntoView({
+                behavior: "instant", block: "start", inline: "nearest"
+            });
         }
     }
 
-    updateVisible(content, d, hash) {
+    updateVisible(content, d) {
         const tab = this.tabs.get(d);
-        const active = hash.startsWith(`#/${d}`);
+        const hash = document.location.hash;
+        const found = this.format.extractHash(hash);
+        const active = found.tab === d;
         if (active && tab.activate) {
-            tab.activate(d, hash);
+            tab.activate(d, found);
             return;
         }
-        const scroll = tab.scroll || (() => this.fixContentScroll(content, hash.slice(`#/${d}/`.length)));
+        const scroll = tab.scroll || (() => this.fixContentScroll(content, found.original));
         if (active && !tab.activate) {
-            scroll(d, hash);
+            scroll(d, found);
+        }
+        else {
+            this.fixAnchorScroll(this.container.select(tab.container), hash);
         }
     }
 
-    checkActive(content, d, hash) {
-        if (hash.startsWith("#/")) { // Tab datum
-            return hash.startsWith(`#/${d}`);
+    checkActive(content, d, found, hash) {
+        if (found.tab) {
+            return found.tab === d;
         }
         return ANCHOR_SELECTOR.test(hash) ? // Element ID
-            this.fixAnchorScroll(content, hash) :
+            !!this.checkAnchorScroll(content, hash) :
             d === this.data.year; // Fallback: current year list
     }
 
@@ -96,7 +100,7 @@ export default class Tabs {
             .classed("is-active", d => {
                 const tab = this.tabs.get(d);
                 const content = this.container.select(tab.container);
-                const active = this.checkActive(content, d, hash);
+                const active = this.checkActive(content, d, found, hash);
                 if (!active &&
                     (activeTab?.activate || (activeTab?.year && tab.year))
                 ) {
@@ -172,25 +176,32 @@ export default class Tabs {
                 container: "nearest",
                 inline: "center",
             });
-            this.updateVisible(content, active, document.location.hash);
+            this.updateVisible(content, active);
         }
         if (activeTab.activate) {
             return;
         }
         this.list.selectAll("a")
-            .attr("href", d => this.format.tabUrl(d, this.tabs.get(d), active));
+            .attr("href", d => this.format.tabUrl(d, this.tabs.get(d),
+                { original: active }
+            ));
     }
 
     closeActive(d) {
-        const extraHash = document.location.hash.startsWith(`#/${d}/`) ?
-            document.location.hash.slice(`#/${d}`.length) : `/${this.data.year}`;
         if (globalThis.history.state?.modalClosed === d) {
             this.updateActive(true);
         }
         else {
-            globalThis.history.pushState({}, "", `#${extraHash}`);
-            const container = this.tabs.get(extraHash.split("/")?.[1])?.container;
-            this.updateActive(container && this.container.select(container).classed("is-hidden"));
+            const found = this.format.extractHash(document.location.hash);
+            const original = found.original ?? this.data.year;
+            const tab = this.tabs.get(original);
+            globalThis.history.pushState({}, "",
+                this.format.tabUrl(original, tab, { extra: found.extra })
+            );
+            const container = tab?.container;
+            this.updateActive(container &&
+                this.container.select(container).classed("is-hidden")
+            );
         }
     }
 
@@ -199,17 +210,17 @@ export default class Tabs {
         const years = this.data.old_data_available ?
             [...new Array(latestYear - this.data.first_year + 1).keys()] :
             [latestYear - this.data.first_year];
-        const loadYear = async (d, hash) => {
+        const loadYear = async (d, found) => {
             const data = await fetch(d);
             if (data.year !== this.data.year) {
                 const tabs = await load(data);
                 tabs.enable(load, fetch);
             }
-            const found = this.format.extractHash(hash, d);
             const posNode = this.scroll.scrollPage(Number(found.extra) || null);
             if (globalThis.history.state?.expandInfoCell) {
                 toggleInfoCell(
                     {
+                        format: this.format,
                         state: this.state,
                         scroll: this.scroll,
                         search: this.modals.search
@@ -254,10 +265,9 @@ export default class Tabs {
             icon: () => String.fromCodePoint(0x1f4ca),
             text: "Charts",
             container: "#charts",
-            scroll: (d, hash) => {
-                const found = this.format.extractHash(hash, d);
+            scroll: (d, found) => {
                 if (found.year && found.year !== this.data.year) {
-                    void loadYear(found.year, hash);
+                    void loadYear(found.year, found);
                     return;
                 }
                 const charts = this.tabContainers.charts;
@@ -289,14 +299,13 @@ export default class Tabs {
             icon: () => String.fromCodePoint(0x1f4e4),
             text: "",
             container: "#upload",
-            activate: (d, hash) => {
-                const found = this.format.extractHash(hash, d);
+            activate: (d, found) => {
                 if (!found.year && found.original && found.extra) {
                     this.modals.upload.loadHash(`${found.original}/${found.extra}`)
                         .catch(error => {
                             console.error(error);
                             globalThis.history.pushState({}, "",
-                                this.format.tabUrl(d, this.tabs.get(d), null)
+                                this.format.tabUrl(d, this.tabs.get(d))
                             );
                             this.modals.upload.open(() => this.closeActive(d));
                         });
@@ -362,6 +371,7 @@ export default class Tabs {
 
         this.updateActive();
         d3.select(globalThis)
+            .on("load", () => this.updateActive())
             .on("hashchange", () => this.updateActive());
     }
 

@@ -6,12 +6,13 @@ import "./search.scss";
 export default class SearchModal extends Modal {
     MODAL_ID = "search";
 
-    constructor(state, scroll, fetch) {
+    constructor(state, format, scroll, fetch) {
         super();
         this.state = state;
         this.locale = state.locale;
         this.data = state.data;
 
+        this.format = format;
         this.scroll = scroll;
 
         this.fetch = fetch;
@@ -75,7 +76,7 @@ export default class SearchModal extends Modal {
                 globalThis.history.pushState({
                     modalClosed: "search",
                     expandInfoCell: true,
-                }, "", `#/${y}/${position}`);
+                }, "", this.format.tabUrl(y, { year: true }, { extra: position }));
                 this.close();
             }).catch(error => console.error(error));
         };

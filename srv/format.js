@@ -12,7 +12,7 @@ export default class Format {
         return `${position}. ${d.artist} (${d.year})${sep}${d.title}`;
     }
 
-    tabUrl(d, tab, original = null, extra = null) {
+    tabUrl(d, tab, { original = null, extra = null } = {}) {
         const latestYear = Number.isInteger(original) ? Number(original) :
             this.state.data.latest_year || this.state.data.year;
         const activeYear = this.state.data.year === latestYear ? "" :

@@ -12,7 +12,7 @@ export default class Changelog extends Tab {
     create() {
         const section = d3.select("#container").append("div")
             .attr("id", "tags")
-            .classed("container is-overlay is-hidden", true)
+            .classed("container is-overlay is-overflow-x-auto is-hidden", true)
             .append("div")
             .classed("content section", true)
             .html(changelog);

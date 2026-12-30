@@ -42,7 +42,7 @@ theme.addEventListener('change', event => {
 const load = async (data = defaultData) => {
     state.data = data;
     d3.select("#container").remove();
-    d3.select("body")
+    const head = d3.select("body")
         .append("div")
         .attr("id", "container")
         .append("div")
@@ -51,19 +51,23 @@ const load = async (data = defaultData) => {
         .attr("id", "head")
         .classed("columns is-multiline is-gapless is-centered is-mobile", true);
 
-    const upload = new Upload(state, load, fetch);
+    const setOffset = (node) => document.documentElement.style.setProperty("--head-container-height", `${node.getBoundingClientRect().height}px`);
+    setOffset(head.node());
+    new ResizeObserver(entries => setOffset(entries[0].target)).observe(head.node());
+
+    const upload = new Upload(state, format, load, fetch);
 
     await upload.loadState();
 
     const scroll = new Scroll(state, format);
-    const search = new Search(state, scroll, fetch);
+    const search = new Search(state, format, scroll, fetch);
 
     void search.createSearch(state.data.year);
 
     const charts = new Charts(state, format);
-    const info = new Info(state);
+    const info = new Info(state, format);
     const changelog = new Changelog(state);
-    const table = new Table(state, search, scroll);
+    const table = new Table(state, format, search, scroll);
 
     const tabs = new Tabs(state, format, scroll,
         { table, charts, info, changelog },
