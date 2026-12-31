@@ -3,7 +3,6 @@ Wikipedia API Lua module reader.
 """
 
 import json
-import logging
 import re
 from http.client import HTTPResponse
 from typing import NotRequired, TypedDict, cast, final
@@ -97,7 +96,6 @@ class WikiModule(Wiki):
     @override
     def _collect_api_result(self, response: HTTPResponse) -> str:
         data: QueryResult = cast(QueryResult, json.load(response))
-        LOGGER.info("%r", data)
         if "error" in data:
             raise WikiURLError(f"Parsing failed: {data['error']['info']}")
         page = next(iter(data["query"]["pages"].values()))
@@ -137,22 +135,14 @@ class WikiModule(Wiki):
                     "Q" + artist.strip("Q' ")
                     for artist in str(row["artists_wd"]).split(",")
                 )
-                LOGGER.track(
-                    str(row["title"]),
-                    ("Psycho", "Golden Brown", "Papillon"),
-                    row,
-                    level=logging.WARNING,
-                )
                 try:
                     best_key, position = self._read_row(row, fields)
                     if best_key is None:
-                        # LOGGER.info("%r %r", best_key, position)
-                        # self._fill_links(best_key, position, fields, links)
                         LOGGER.warning("No best key: %r %r", row, position)
                 except KeyError as error:
                     raise KeyError(f"Could not parse row: {row}") from error
             else:
-                LOGGER.debug("Unparseable line: %s", line)
+                LOGGER.debug("Could not extract data from line: %s", line)
 
     @override
     def _find_keys(
