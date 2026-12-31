@@ -35,6 +35,10 @@ titel = "title"
 year = "year"
 title_link = "title_link"
 
+[json.sorted.wikimodule]
+track_wd = "track_wd"
+artists_wd = "artists_wd"
+
 [json.sorted.columns]
 position = "nr."
 artist = "artiest"
