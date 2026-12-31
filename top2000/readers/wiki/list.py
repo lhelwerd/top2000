@@ -2,19 +2,16 @@
 Wikipedia API parsed HTML reader.
 """
 
-import bisect
 import json
 from html.parser import HTMLParser
 from http.client import HTTPResponse
-from itertools import chain
 from typing import NotRequired, TypedDict, cast, final
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, quote, urljoin, urlparse
 
 from typing_extensions import override
 
 from ...normalization import Normalizer
 from ..base import (
-    Artists,
     Base,
     Credits,
     ExtraData,
@@ -22,12 +19,10 @@ from ..base import (
     FieldHolder,
     FieldMap,
     Key,
-    KeySet,
-    Positions,
     RelevantKeys,
     Row,
 )
-from .base import Wiki, WikiURLError
+from .base import ErrorData, Wiki, WikiURLError
 
 
 class ParseData(TypedDict):
@@ -39,15 +34,6 @@ class ParseData(TypedDict):
     pageid: int
     revid: int
     text: dict[str, str]
-
-
-class ErrorData(TypedDict):
-    """
-    Error data of a response of an API request.
-    """
-
-    code: str
-    info: str
 
 
 class ParseResult(TypedDict):
@@ -179,6 +165,18 @@ class WikiList(Wiki):
 
     has_multiple_years = True
 
+    @override
+    def _get_api_url(self) -> str:
+        api = self._get_str_field("api", "https://nl.wikipedia.org/w/api.php")
+        oldid = self._get_int_field("oldid")
+        if oldid == 0:
+            page = self._get_str_field("page", "Lijst_van_Radio_2-Top_2000's")
+            page_query = f"page={quote(page)}"
+        else:
+            page_query = f"oldid={oldid}"
+
+        return f"{api}?action=parse&{page_query}&format=json"
+
     def __init__(
         self,
         year: float | None = None,
@@ -189,8 +187,6 @@ class WikiList(Wiki):
             year=year, is_current_year=is_current_year, fields=fields
         )
         self._artist_links: dict[float, ExtraPositions] = {}
-        self._year_positions: dict[float, Positions] = {}
-        self._year_artists: dict[float, Artists] = {}
 
     @override
     def _collect_api_result(self, response: HTTPResponse) -> str:
@@ -204,18 +200,10 @@ class WikiList(Wiki):
     def input_format(self) -> str | None:
         return "wiki"
 
+    @property
     @override
-    def reset(self) -> None:
-        super().reset()
-        self._artist_links = {}
-        self._year_positions = {}
-        self._year_artists = {}
-        self.reset_year()
-
-    @override
-    def reset_year(self) -> None:
-        self._positions = self._year_positions.setdefault(self._year, {})
-        self._artists = self._year_artists.setdefault(self._year, {})
+    def cache_extension(self) -> str:
+        return "html"
 
     @override
     def read(self) -> None:
@@ -235,6 +223,11 @@ class WikiList(Wiki):
                     self._fill_links(best_key, position, fields, links)
             except KeyError as error:
                 raise KeyError(f"Could not parse row: {row}") from error
+
+    @override
+    def reset(self) -> None:
+        super().reset()
+        self._artist_links = {}
 
     def _fill_links(
         self,
@@ -290,8 +283,8 @@ class WikiList(Wiki):
             "url": urljoin(
                 base, page if oldid == 0 else f"{page}?oldid={oldid}"
             ),
-            "license": "CC-BY-SA-4.0",
-            "terms": "https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use",
+            "license": self.WP_LICENSE,
+            "terms": self.WMF_TERMS,
         }
 
     @override
@@ -321,24 +314,6 @@ class WikiList(Wiki):
         self._tracks[best_key]["titel"] = title_alternatives[-1]
 
         return best_key, True
-
-    @override
-    def _set_accepted_keys(
-        self, position: int | None, keys: list[Key], rejected_keys: KeySet
-    ) -> None:
-        super()._set_accepted_keys(position, keys, rejected_keys)
-        for field, value in self._tracks[keys[0]].items():
-            if field.isnumeric():
-                year = float(field)
-                pos = int(value)
-                year_positions = self._year_positions.setdefault(year, {})
-                year_positions[pos] = keys
-
-                for key in chain(keys, rejected_keys):
-                    year_artists = self._year_artists.setdefault(year, {})
-                    chart = year_artists.setdefault(key[0], [])
-                    if pos not in chart:
-                        bisect.insort(chart, pos)
 
     @override
     def select_relevant_keys(

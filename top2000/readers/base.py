@@ -629,9 +629,17 @@ class Base(ABC):
             self._tracks[key],
             row,
         )
+        LOGGER.track(
+            "Q483718",
+            key[0],
+            key,
+            best_key,
+            self._tracks[key],
+            row,
+        )
         if self._check_collision(key, pos_field):
             LOGGER.debug(
-                "Potential collision (%d: %r %r %r %r",
+                "Potential collision (%d: %r %r %r %r):",
                 self._year,
                 key,
                 best_key,

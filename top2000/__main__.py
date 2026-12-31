@@ -145,11 +145,9 @@ def _read_year(
     year: float | None,
     arguments: Arguments,
 ) -> ReaderBase:
-    if (
-        reader is not None
-        and reader.has_multiple_years
-        and len(reader.positions) >= ReaderBase.expected_positions
-    ):
+    if reader is not None and reader.has_multiple_years:
+        if len(reader.positions) < ReaderBase.expected_positions:
+            LOGGER.warning("Not enough positions: %d", len(reader.positions))
         reader.year = context.current_year = _select_year(
             context.current_year, arguments.latest_year, year
         )
