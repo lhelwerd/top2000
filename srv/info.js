@@ -22,11 +22,12 @@ const symbolEmoji = [
 export class Info {
     chartLength = 0;
 
-    constructor({ state, scroll, search }, pos, cell, d) {
+    constructor({ format, state, scroll, search }, pos, cell, d) {
         this.state = state;
         this.data = state.data;
         this.locale = state.locale;
 
+        this.format = format;
         this.scroll = scroll;
         this.search = search;
 
@@ -150,7 +151,6 @@ export class Info {
 
         const yTicks = this.y.ticks(yTickCount);
         yTicks.push(yDomain[1]);
-        console.log(yTicks);
         this.svg.select("g.y")
             .call(d3.axisLeft(this.y)
                 .tickFormat(d3.format(".0f"))
@@ -383,7 +383,9 @@ export class Info {
                 else if (i === this.data.artistColumns.length + 1) {
                     cell.classed("has-text-centered", true)
                         .append("a")
-                        .attr("href", `#/${this.data.year}/${d}`)
+                        .attr("href", this.format.tabUrl(this.data.year,
+                            { year: true }, { extra: d }
+                        ))
                         .on("click", (event) => {
                             const posNode = this.scroll.scrollPositionRow(d);
                             if (posNode) {

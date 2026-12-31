@@ -11,6 +11,19 @@
 @forward "bulma/sass/helpers";
 @forward "bulma/sass/themes";
 
+:root {
+    --head-container-height: 4.92rem;
+}
+@include mixins.tablet-only {
+    :root {
+        --head-container-height: 2.45rem;
+    }
+}
+@include mixins.fullhd {
+    :root {
+        --head-container-height: 2.46rem;
+    }
+}
 html, body {
     touch-action: manipulation;
 }
@@ -53,5 +66,11 @@ body {
 @include mixins.between($fullhd, $ultrahd) {
     .is-hidden-fullhd-only {
         display: none !important;
+    }
+}
+
+#container {
+    [id] {
+        scroll-margin-top: var(--head-container-height, 4.92rem);
     }
 }

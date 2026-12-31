@@ -5,16 +5,17 @@ import doc from "../../doc/app.nl.md";
 import "./info.scss";
 
 export default class Info extends Tab {
-    constructor({ locale, data }) {
+    constructor({ locale, data }, format) {
         super();
         this.locale = locale;
         this.data = data;
+        this.format = format;
     }
 
     create() {
         const info = d3.select("#container").append("div")
             .attr("id", "info")
-            .classed("container is-overlay is-hidden", true);
+            .classed("container is-overlay is-overflow-x-auto is-hidden", true);
         info.append("div")
             .attr("id", "doc")
             .classed("content section", true)
@@ -125,7 +126,9 @@ export default class Info extends Tab {
                     id: "version",
                     icon: `${String.fromCodePoint(0x1f3f7)}\ufe0f`,
                     text: packageInfo.version,
-                    url: `#/changelog/v${packageInfo.version.replaceAll(".", "-")}`
+                    url: this.format.tabUrl("changelog", {}, {
+                        extra: `v${packageInfo.version.replaceAll(".", "-")}`
+                    })
                 },
                 {
                     id: "author",

@@ -33,8 +33,16 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - No longer reload the page when the latest year data is enriched or reset in 
   upload dialog (GH-78)
 
+### Removed
+
+- Web application can no longer be built as a single file or with loading 
+  external manifest
+
 ### Fixed
 
+- Avoid some tab contents from overflowing the page with broken heading
+- Loading the page with some elements as anchor takes the heading into account
+- Pagination input box makes main list visible when on another tab (GH-119)
 - Close dialog when anchor is changed
 - Scrolling to the final row in the year chart no longer leaves half of the row 
   outside the view on some browsers (GH-87)
@@ -50,11 +58,6 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   highest position (GH-77)
 - In a search result of an artist, the name of that artist as used in the most 
   tracks is shown instead of the name at the highest position (GH-68)
-
-### Removed
-
-- Web application can no longer be built as a single file or with loading 
-  external manifest
 
 ## [0.0.2025] - 2025-12-31
 
@@ -144,10 +147,6 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   combine data from a primary reader and extra readers, with more arguments to 
   script entry point for readers, outputs, and old year argument reordering
 
-### Removed
-
-- Dropped support for Python versions before 3.11
-
 ### Changed
 
 - Improve collision detection for tracks in the current year with different 
@@ -164,6 +163,10 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Use rejected track/artist key combination for artist charts, but perform 
   filtering to avoid duplicate charts with a relevance filter, tracks for 
   separator characters and weird splits/combinations of artists
+
+### Removed
+
+- Dropped support for Python versions before 3.11
 
 ### Fixed
 
@@ -240,13 +243,13 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Support for Python 3
 - Read latest year from JSON file and validation of previous year position
 
-### Removed
-
-- Dropped support for Python 2
-
 ### Changed
 
 - Convert to UTF-8 encoding, clean up special characters beforehand
+
+### Removed
+
+- Dropped support for Python 2
 
 ### Fixed
 

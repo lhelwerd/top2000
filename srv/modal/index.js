@@ -26,10 +26,10 @@ export default class Modal {
             .classed("is-active", true);
     }
 
-    close() {
+    close(state, url) {
         d3.select(`#${this.MODAL_ID}`)
             .classed("is-active", false);
-        this.closeCallback?.();
+        this.closeCallback?.(state, url);
     }
 
 }

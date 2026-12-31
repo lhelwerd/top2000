@@ -6,12 +6,13 @@ import "./search.scss";
 export default class SearchModal extends Modal {
     MODAL_ID = "search";
 
-    constructor(state, scroll, fetch) {
+    constructor(state, format, scroll, fetch) {
         super();
         this.state = state;
         this.locale = state.locale;
         this.data = state.data;
 
+        this.format = format;
         this.scroll = scroll;
 
         this.fetch = fetch;
@@ -72,11 +73,10 @@ export default class SearchModal extends Modal {
             this.fetch(y).then(data => {
                 this.state.autoscroll = false;
                 const position = this.position(data, r.id);
-                globalThis.history.pushState({
+                this.close({
                     modalClosed: "search",
                     expandInfoCell: true,
-                }, "", `#/${y}/${position}`);
-                this.close();
+                }, this.format.tabUrl(y, { year: true }, { extra: position }));
             }).catch(error => console.error(error));
         };
         const input = this.createBox(container, {
@@ -283,7 +283,7 @@ export default class SearchModal extends Modal {
             ));
         }
         toggleButton(selectedButton.datum())
-            .catch(error => console.log(error));
+            .catch(error => console.error(error));
 
         return [
             () => years.selectAll("input:checked").data(),

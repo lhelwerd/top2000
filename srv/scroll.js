@@ -90,6 +90,9 @@ export default class Scroll {
     }
 
     scrollPage(d) {
+        document.location.hash = this.format.tabUrl(this.data.year,
+            { year: true }, { extra: d }
+        );
         const posNode = this.scrollPositionRow(d);
         if (posNode) {
             const current = this.nextPage.datum();
@@ -127,12 +130,6 @@ export default class Scroll {
         return null;
     }
 
-    scrollYearHash(d, hash) {
-        return this.scrollPage(hash.startsWith(`#/${d}/`) ?
-            Number(hash.slice(`#/${d}/`.length)) : null
-        );
-    }
-
     updatePagination(current = null) {
         const count = Math.min(Math.max(this.data.end, this.data.front), pagesCount);
         const pages = d3.ticks(...d3.nice(this.data.end, this.data.front, count), count);
@@ -154,7 +151,9 @@ export default class Scroll {
                 .classed("track", true)
                 .on("click", (_, d) => this.scrollPage(d))
                 .select("a")
-                .attr("href", d => `#/${this.data.year}/${d}`)
+                .attr("href", d => this.format.tabUrl(this.data.year,
+                    { year: true }, { extra: d }
+                ))
                 .text(track);
             this.nav.classed("is-hidden", true);
             this.input.classed("is-hidden", true);
@@ -177,7 +176,9 @@ export default class Scroll {
                 update => update.select("a"),
                 exit => exit.remove()
             )
-            .attr("href", d => `#/${this.data.year}/${d}`)
+            .attr("href", d => this.format.tabUrl(this.data.year,
+                { year: true }, { extra: d }
+            ))
             .on("click", (_, d) => this.scrollPage(d))
             .classed("has-background-primary has-text-dark", d => d === current)
             .classed("is-hidden-desktop-only",
@@ -272,7 +273,9 @@ export default class Scroll {
         this.nextPage.datum(this.data.positions[pos])
             .classed("is-hidden", false)
             .select("a")
-            .attr("href", d => `#/${this.data.year}/${d}`)
+            .attr("href", d => this.format.tabUrl(this.data.year,
+                { year: true }, { extra: d }
+            ))
             .on("click", (_, d) => this.scrollPage(d))
             .text(diff > day ? this.locale.formatTimerLong(new Date(diff - day)) :
                 this.locale.formatTimerShort(new Date(diff))

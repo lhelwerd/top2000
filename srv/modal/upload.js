@@ -6,9 +6,11 @@ import "./upload.scss";
 export default class UploadModal extends Modal {
     MODAL_ID = "upload";
 
-    constructor(state, load, fetch) {
+    constructor(state, format, load, fetch) {
         super();
         this.state = state;
+        this.format = format;
+
         this.load = load;
         this.fetch = fetch;
 
@@ -163,7 +165,9 @@ export default class UploadModal extends Modal {
                     const row = enter.append("tr");
                     row.append("td")
                         .append("a")
-                        .attr("href", data => `#/${data.year}`)
+                        .attr("href",
+                            data => this.format.tabUrl(data.year, { year: true })
+                        )
                         .on("click", () => this.close())
                         .text(data => data.year);
                     row.append("td")
@@ -221,10 +225,9 @@ export default class UploadModal extends Modal {
         };
         await this.addData(data, "url");
         await this.storeState(data.year);
-        globalThis.history.pushState({
-            modalClosed: "upload",
-        }, "", `#/${data.year}`);
-        this.close();
+        this.close({
+            modalClosed: "upload"
+        }, this.format.tabUrl(data.year, { year: true }));
     }
 
     async _decodeUrl(hash) {

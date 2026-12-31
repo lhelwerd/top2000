@@ -22,15 +22,9 @@ table.main {
     }
     & > thead {
         position: sticky;
-        top: 4.92rem;
+        top: var(--head-container-height);
         z-index: 10;
         background-color: inherit;
-        @include mixins.tablet-only {
-            top: 2.45rem;
-        }
-        @include mixins.fullhd {
-            top: 2.46rem;
-        }
     }
     .is-selected, .is-hour-start {
       & > td {
