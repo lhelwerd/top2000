@@ -18,7 +18,6 @@ DATA_LINE = re.compile(r"data\['(?P<track_wd>Q\d+)'\]\s*=\s*{(?P<fields>.+)}")
 TITLE_ARTISTS = re.compile(
     r"(?P<title>.*\S)\s*\((?P<artists>(?:[^()]++|\([^()]*+\)+))\)"
 )
-# FIELD_SEP = re.compile(r"('[^']*|{[^{}]*}|,)")
 FIELD_PARTS = re.compile(r"(?:'(?:\\.|[^'\\])*'|{[^{}]*}|[^,'{}])+")
 
 
