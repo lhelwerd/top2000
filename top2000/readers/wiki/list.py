@@ -3,23 +3,17 @@ Wikipedia API parsed HTML reader.
 """
 
 import bisect
-import hashlib
 import json
-import sys
 from html.parser import HTMLParser
 from http.client import HTTPResponse
 from itertools import chain
-from pathlib import Path
 from typing import NotRequired, TypedDict, cast, final
-from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qs, quote, urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.parse import parse_qs, urljoin, urlparse
 
 from typing_extensions import override
 
-from .. import __version__ as module_version
-from ..normalization import Normalizer
-from .base import (
+from ...normalization import Normalizer
+from ..base import (
     Artists,
     Base,
     Credits,
@@ -33,6 +27,7 @@ from .base import (
     RelevantKeys,
     Row,
 )
+from .base import Wiki, WikiURLError
 
 
 class ParseData(TypedDict):
@@ -174,19 +169,9 @@ class WikiHTMLParser(HTMLParser):
                 self._title = None
 
 
-class WikiURLError(URLError):
-    """
-    Error indicating a problem when retrieving a page from a wiki.
-    """
-
-    @override
-    def __str__(self) -> str:
-        return str(self.reason)
-
-
 @final
 @Base.register("wiki")
-class Wiki(Base):
+class WikiList(Wiki):
     """
     Read Wikipedia page for list of Radio 2 Top 2000s with a table of charts
     from different years.
@@ -207,54 +192,17 @@ class Wiki(Base):
         self._year_positions: dict[float, Positions] = {}
         self._year_artists: dict[float, Artists] = {}
 
+    @override
+    def _collect_api_result(self, response: HTTPResponse) -> str:
+        data: ParseResult = cast(ParseResult, json.load(response))
+        if "error" in data:
+            raise WikiURLError(f"Parsing failed: {data['error']['info']}")
+        return data["parse"]["text"]["*"]
+
     @property
     @override
     def input_format(self) -> str | None:
         return "wiki"
-
-    def _get_api_url(self) -> str:
-        api = self._get_str_field("api", "https://nl.wikipedia.org/w/api.php")
-        oldid = self._get_int_field("oldid")
-        if oldid == 0:
-            page = self._get_str_field("page", "Lijst_van_Radio_2-Top_2000's")
-            page_query = f"page={quote(page)}"
-        else:
-            page_query = f"oldid={oldid}"
-
-        return f"{api}?action=parse&{page_query}&format=json"
-
-    def _get_hash(self) -> str:
-        url = self._get_api_url()
-        algo = hashlib.sha256()
-        algo.update(url.encode("utf-8"))
-        return algo.hexdigest()
-
-    def _read_http(self) -> str:
-        url = self._get_api_url()
-
-        python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
-        headers = {
-            "User-Agent": f"top2000/{module_version} python/{python_version}",
-        }
-        try:
-            if not url.startswith(("http:", "https:")):
-                raise WikiURLError("Attempt to read from non-HTTP URL")
-            with urlopen(Request(url, headers=headers)) as response:  # noqa: S310 # pyright: ignore[reportAny]
-                if not isinstance(response, HTTPResponse):
-                    raise WikiURLError("Unexpected return type for urlopen")
-                data: ParseResult = cast(ParseResult, json.load(response))
-                if "error" in data:
-                    raise WikiURLError(
-                        f"Parsing failed: {data['error']['info']}"
-                    )
-                return data["parse"]["text"]["*"]
-        except HTTPError as error:
-            body = error.fp.read().decode("utf-8")
-            raise WikiURLError(
-                f"Unexpected status code {error.code} from {url}: {body}"
-            ) from error
-        except URLError as error:
-            raise WikiURLError(f"Connection error for {url}") from error
 
     @override
     def reset(self) -> None:
@@ -271,15 +219,7 @@ class Wiki(Base):
 
     @override
     def read(self) -> None:
-        path = Path(f"wiki{self._get_hash()}.html")
-        if path.exists():
-            with path.open("r", encoding="utf-8") as wiki_file:
-                html = wiki_file.read()
-        else:
-            html = self._read_http()
-            with path.open("w", encoding="utf-8") as wiki_file:
-                _ = wiki_file.write(html)
-
+        html = self._read_cached()
         parser = WikiHTMLParser()
         parser.feed(html)
         fields = {
