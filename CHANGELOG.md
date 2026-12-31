@@ -5,10 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.2026] - Unreleased
+## [0.0.2026] - 2027-01-01
 
 ### Added
 
+- Wiki-module reader for Dutch Wikipedia module of Top 2000 charts data, as 
+  precursor for Wikidata structured data
 - Keyboard shortcuts for tabs and some pagination items (GH-52)
 - Table of contents on info and changelog tabs (GH-114)
 - License identifier for data from readers (GH-113)
@@ -140,8 +142,8 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   tabs for chart statistics of top 10 bars/histograms and usage info/credits
 - Web application can be built as a single file for distribution without server 
   or using external manifest to load updated application with local data
-- Add Wiki reader for Dutch Wikipedia page of all Top 2000 charts, with caching 
-  and artist/title link parsing/normalization
+- Wiki reader for Dutch Wikipedia page of all Top 2000 charts, with caching and 
+  artist/title link parsing/normalization
 - Support a JSON filtered dump as output format, used by Web application
 - Support multiple readers and multiple output formatters which are able to 
   combine data from a primary reader and extra readers, with more arguments to 

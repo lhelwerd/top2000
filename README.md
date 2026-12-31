@@ -41,14 +41,20 @@ If you download fresh API responses to JSON files, you might need to adjust
 settings in `fields.toml` in order to properly read them; see details there and 
 in the [Running](#running) section.
 
-Another option is reading data from Wikipedia's article on Top 2000s, which 
+An alternative is reading data from Wikipedia's article on Top 2000s, which 
 might be less reliable and different from the NPO data (the data could be more 
 curated in some cases or strange adjustments may sneak in; they also make their 
 own choices on name formatting).
 
-We combine data from these input sources to improve upon detection of the same 
-track across years, normalization of artist and track names and preference of 
-display of these texts between the files.
+There is also support for reading data from Wikipedia's Lua module with Top 2000 
+data, although this will provide more weirdly formatted collaborating artists 
+and track names (additional indicators in parentheses to disambiguate articles). 
+This reader format is mostly meant to collect Wikidata entity items.
+
+Output formatters can combine data from these input sources. With additional 
+adjustment mappings, we improve upon detection of the same track across years, 
+normalization of artist and track names and preference of display of these texts 
+between the files.
 
 ## Running
 
