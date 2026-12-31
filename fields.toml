@@ -58,3 +58,9 @@ oldid = 72451298 # 24 dec 2026 20:48
 artist = "Artiest"
 title = "Titel"
 year = "Jaar"
+
+[wikimodule]
+api = "https://nl.wikipedia.org/w/api.php"
+path = "/wiki/"
+page = "Module:NPO_Radio_2_Top_2000/data"
+oldid = 72490454 # 30 dec 2026 12:57

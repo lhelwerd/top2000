@@ -8,6 +8,7 @@
 top2000-*.html
 top2000-app.zip
 wiki*.html
+wiki*.lua
 *.odt
 *.ods
 *.pdf

@@ -220,7 +220,7 @@ class JSON(Format):
                 )
                 if max_artist_key is not None:
                     track["max_artist_key"] = max_artist_key
-            elif reader.input_format is not None:
+            elif reader.input_format is not None and subtrack:
                 track[reader.input_format] = subtrack
 
             primary = False

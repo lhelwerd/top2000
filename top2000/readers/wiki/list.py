@@ -2,25 +2,16 @@
 Wikipedia API parsed HTML reader.
 """
 
-import bisect
-import hashlib
 import json
-import sys
 from html.parser import HTMLParser
 from http.client import HTTPResponse
-from itertools import chain
-from pathlib import Path
 from typing import NotRequired, TypedDict, cast, final
-from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, urljoin, urlparse
-from urllib.request import Request, urlopen
 
 from typing_extensions import override
 
-from .. import __version__ as module_version
-from ..normalization import Normalizer
-from .base import (
-    Artists,
+from ...normalization import Normalizer
+from ..base import (
     Base,
     Credits,
     ExtraData,
@@ -28,11 +19,10 @@ from .base import (
     FieldHolder,
     FieldMap,
     Key,
-    KeySet,
-    Positions,
     RelevantKeys,
     Row,
 )
+from .base import ErrorData, Wiki, WikiURLError
 
 
 class ParseData(TypedDict):
@@ -44,15 +34,6 @@ class ParseData(TypedDict):
     pageid: int
     revid: int
     text: dict[str, str]
-
-
-class ErrorData(TypedDict):
-    """
-    Error data of a response of an API request.
-    """
-
-    code: str
-    info: str
 
 
 class ParseResult(TypedDict):
@@ -174,19 +155,9 @@ class WikiHTMLParser(HTMLParser):
                 self._title = None
 
 
-class WikiURLError(URLError):
-    """
-    Error indicating a problem when retrieving a page from a wiki.
-    """
-
-    @override
-    def __str__(self) -> str:
-        return str(self.reason)
-
-
 @final
 @Base.register("wiki")
-class Wiki(Base):
+class WikiList(Wiki):
     """
     Read Wikipedia page for list of Radio 2 Top 2000s with a table of charts
     from different years.
@@ -194,24 +165,7 @@ class Wiki(Base):
 
     has_multiple_years = True
 
-    def __init__(
-        self,
-        year: float | None = None,
-        is_current_year: bool = True,
-        fields: FieldHolder | None = None,
-    ) -> None:
-        super().__init__(
-            year=year, is_current_year=is_current_year, fields=fields
-        )
-        self._artist_links: dict[float, ExtraPositions] = {}
-        self._year_positions: dict[float, Positions] = {}
-        self._year_artists: dict[float, Artists] = {}
-
-    @property
     @override
-    def input_format(self) -> str | None:
-        return "wiki"
-
     def _get_api_url(self) -> str:
         api = self._get_str_field("api", "https://nl.wikipedia.org/w/api.php")
         oldid = self._get_int_field("oldid")
@@ -223,63 +177,37 @@ class Wiki(Base):
 
         return f"{api}?action=parse&{page_query}&format=json"
 
-    def _get_hash(self) -> str:
-        url = self._get_api_url()
-        algo = hashlib.sha256()
-        algo.update(url.encode("utf-8"))
-        return algo.hexdigest()
-
-    def _read_http(self) -> str:
-        url = self._get_api_url()
-
-        python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
-        headers = {
-            "User-Agent": f"top2000/{module_version} python/{python_version}",
-        }
-        try:
-            if not url.startswith(("http:", "https:")):
-                raise WikiURLError("Attempt to read from non-HTTP URL")
-            with urlopen(Request(url, headers=headers)) as response:  # noqa: S310 # pyright: ignore[reportAny]
-                if not isinstance(response, HTTPResponse):
-                    raise WikiURLError("Unexpected return type for urlopen")
-                data: ParseResult = cast(ParseResult, json.load(response))
-                if "error" in data:
-                    raise WikiURLError(
-                        f"Parsing failed: {data['error']['info']}"
-                    )
-                return data["parse"]["text"]["*"]
-        except HTTPError as error:
-            body = error.fp.read().decode("utf-8")
-            raise WikiURLError(
-                f"Unexpected status code {error.code} from {url}: {body}"
-            ) from error
-        except URLError as error:
-            raise WikiURLError(f"Connection error for {url}") from error
+    def __init__(
+        self,
+        year: float | None = None,
+        is_current_year: bool = True,
+        fields: FieldHolder | None = None,
+    ) -> None:
+        super().__init__(
+            year=year, is_current_year=is_current_year, fields=fields
+        )
+        self._artist_links: dict[float, ExtraPositions] = {}
 
     @override
-    def reset(self) -> None:
-        super().reset()
-        self._artist_links = {}
-        self._year_positions = {}
-        self._year_artists = {}
-        self.reset_year()
+    def _collect_api_result(self, response: HTTPResponse) -> str:
+        data: ParseResult = cast(ParseResult, json.load(response))
+        if "error" in data:
+            raise WikiURLError(f"Parsing failed: {data['error']['info']}")
+        return data["parse"]["text"]["*"]
 
+    @property
     @override
-    def reset_year(self) -> None:
-        self._positions = self._year_positions.setdefault(self._year, {})
-        self._artists = self._year_artists.setdefault(self._year, {})
+    def input_format(self) -> str | None:
+        return "wiki"
+
+    @property
+    @override
+    def cache_extension(self) -> str:
+        return "html"
 
     @override
     def read(self) -> None:
-        path = Path(f"wiki{self._get_hash()}.html")
-        if path.exists():
-            with path.open("r", encoding="utf-8") as wiki_file:
-                html = wiki_file.read()
-        else:
-            html = self._read_http()
-            with path.open("w", encoding="utf-8") as wiki_file:
-                _ = wiki_file.write(html)
-
+        html = self._read_cached()
         parser = WikiHTMLParser()
         parser.feed(html)
         fields = {
@@ -295,6 +223,11 @@ class Wiki(Base):
                     self._fill_links(best_key, position, fields, links)
             except KeyError as error:
                 raise KeyError(f"Could not parse row: {row}") from error
+
+    @override
+    def reset(self) -> None:
+        super().reset()
+        self._artist_links = {}
 
     def _fill_links(
         self,
@@ -350,8 +283,8 @@ class Wiki(Base):
             "url": urljoin(
                 base, page if oldid == 0 else f"{page}?oldid={oldid}"
             ),
-            "license": "CC-BY-SA-4.0",
-            "terms": "https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use",
+            "license": self.WP_LICENSE,
+            "terms": self.WMF_TERMS,
         }
 
     @override
@@ -381,24 +314,6 @@ class Wiki(Base):
         self._tracks[best_key]["titel"] = title_alternatives[-1]
 
         return best_key, True
-
-    @override
-    def _set_accepted_keys(
-        self, position: int | None, keys: list[Key], rejected_keys: KeySet
-    ) -> None:
-        super()._set_accepted_keys(position, keys, rejected_keys)
-        for field, value in self._tracks[keys[0]].items():
-            if field.isnumeric():
-                year = float(field)
-                pos = int(value)
-                year_positions = self._year_positions.setdefault(year, {})
-                year_positions[pos] = keys
-
-                for key in chain(keys, rejected_keys):
-                    year_artists = self._year_artists.setdefault(year, {})
-                    chart = year_artists.setdefault(key[0], [])
-                    if pos not in chart:
-                        bisect.insort(chart, pos)
 
     @override
     def select_relevant_keys(
