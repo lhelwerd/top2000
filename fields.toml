@@ -64,3 +64,7 @@ api = "https://nl.wikipedia.org/w/api.php"
 path = "/wiki/"
 page = "Module:NPO_Radio_2_Top_2000/data"
 oldid = 72490454 # 30 dec 2026 12:57
+
+[wikidata]
+api = "https://query-next.wikidata.org/sparql"
+site = "https://www.wikidata.org/wiki/"
