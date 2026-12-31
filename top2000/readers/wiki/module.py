@@ -14,20 +14,12 @@ from ...logging import LOGGER
 from ..base import Base, Credits, ExtraData, FieldMap, Keys, Row
 from .base import ErrorData, Wiki, WikiURLError
 
-DATA_LINE = re.compile(
-    r"""
-    data\['(?P<track_wd>Q\d+)'\] \s* = \s* { \s*
-        eerstmogelijkejaar \s* = \s* (?P<year>\d+), \s*
-        posities \s* = \s* { (?P<positions> [0-9,\s]+ ) }, \s*
-        artiest \s* = \s* { (?P<artists_wd> [Q0-9,'\s]+ ) }, \s*
-        titel \s* = \s* '(?P<title>.*\S) \s* \(
-            (?P<artists> (?: [^()]++ | \( [^()]*+ \) )+ )
-        \)'
-        (?:, \s* titelextra \s* = \s* '(?P<title_extra>[^']*)' )? \s*
-    }
-    """,
-    re.VERBOSE,
+DATA_LINE = re.compile(r"data\['(?P<track_wd>Q\d+)'\]\s*=\s*{(?P<fields>.+)}")
+TITLE_ARTISTS = re.compile(
+    r"(?P<title>.*\S)\s*\((?P<artists>(?:[^()]++|\([^()]*+\)+))\)"
 )
+# FIELD_SEP = re.compile(r"('[^']*|{[^{}]*}|,)")
+FIELD_PARTS = re.compile(r"(?:'(?:\\.|[^'\\])*'|{[^{}]*}|[^,'{}])+")
 
 
 class RevisionData(TypedDict):
@@ -112,13 +104,14 @@ class WikiModule(Wiki):
         revision = self._read_cached()
         fields = {
             "pos": str(int(self._year)),
-            "artist": self._get_str_field("artist", "artist"),
-            "title": self._get_str_field("title", "title"),
-            "year": self._get_str_field("year", "year"),
+            "positions": self._get_str_field("positions", "posities"),
+            "artist": self._get_str_field("artist", "artiest"),
+            "title": self._get_str_field("title", "titel"),
+            "year": self._get_str_field("year", "eerstmogelijkejaar"),
         }
         for line in revision.split("\n"):
-            if match := DATA_LINE.match(line.replace("\\", "")):
-                row: Row = self._cleanup(match.groupdict())
+            if match := DATA_LINE.match(line):
+                row: Row = self._extract_fields(match.groupdict(), fields)
                 try:
                     best_key, position = self._read_row(row, fields)
                     if best_key is None:
@@ -128,16 +121,34 @@ class WikiModule(Wiki):
             else:
                 LOGGER.debug("Could not extract data from line: %s", line)
 
-    def _cleanup(self, row: Row) -> Row:
-        for index, pos in enumerate(str(row.pop("positions")).split(",")):
+    def _extract_fields(self, row: Row, fields: dict[str, str]) -> Row:
+        parts: list[str] = FIELD_PARTS.findall(str(row["fields"]))
+        for field in parts:
+            key, value = field.split("=", 2)
+            row[key.strip()] = value.strip()
+
+        row[fields["year"]] = int(str(row[fields["year"]]).strip())
+
+        for index, pos in enumerate(
+            str(row.pop(fields["positions"])).strip("{}").split(",")
+        ):
             number = int(pos.strip())
             if number > 0:
                 row[f"{int(self.first_year) + index}"] = number
 
-        row["artist"] = str(row["artists"]).replace(" ; ", " & ")
         row["artists_wd"] = ",".join(
             "Q" + artist.strip("Q' ")
-            for artist in str(row["artists_wd"]).split(",")
+            for artist in str(row[fields["artist"]]).strip("{}").split(",")
+        )
+
+        # Split titel -> artiest
+        title = str(row[fields["title"]]).strip("' ").replace("\\", "")
+        title_artists = TITLE_ARTISTS.match(title)
+        if not title_artists:
+            raise KeyError("Could not parse title and artists")
+        row[fields["title"]] = title_artists.group("title")
+        row[fields["artist"]] = title_artists.group("artists").replace(
+            " ; ", " & "
         )
         return row
 
