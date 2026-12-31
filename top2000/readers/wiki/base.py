@@ -76,7 +76,7 @@ class Wiki(Base, ABC):
 
     @abstractmethod
     def _get_api_url(self) -> str:
-        raise NotImplementedError("Must be implemented by subclasses")
+        raise NotImplementedError("API URL must be implemented by subclasses")
 
     def _get_hash(self) -> str:
         url = self._get_api_url()
@@ -86,7 +86,9 @@ class Wiki(Base, ABC):
 
     @abstractmethod
     def _collect_api_result(self, response: HTTPResponse) -> str:
-        raise NotImplementedError("Must be implemented by subclasses")
+        raise NotImplementedError(
+            "API result must be implemented by subclasses"
+        )
 
     def _read_http(self) -> str:
         url = self._get_api_url()
@@ -117,7 +119,9 @@ class Wiki(Base, ABC):
         Retrieve the extension to use for the cached response.
         """
 
-        raise NotImplementedError("Must be implemented by subclasses")
+        raise NotImplementedError(
+            "Cache extension must be implemented by subclasses"
+        )
 
     def _read_cached(self) -> str:
         path = Path(f"wiki{self._get_hash()}.{self.cache_extension}")

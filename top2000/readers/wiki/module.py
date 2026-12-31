@@ -18,16 +18,12 @@ DATA_LINE = re.compile(
     r"""
     data\['(?P<track_wd>Q\d+)'\] \s* = \s* { \s*
         eerstmogelijkejaar \s* = \s* (?P<year>\d+), \s*
-        posities \s* = \s* {
-            (?P<positions> (?: \s* \d+, )* \s* \d+ \s* )
-        }, \s*
-        artiest \s* = \s* {
-            (?P<artists_wd> (?: \s* 'Q?\d+', )* \s* 'Q?\d+' \s* )
-        }, \s*
+        posities \s* = \s* { (?P<positions> [0-9,\s]+ ) }, \s*
+        artiest \s* = \s* { (?P<artists_wd> [Q0-9,'\s]+ ) }, \s*
         titel \s* = \s* '(?P<title>.*\S) \s* \(
-            (?P<artists> (?: [^()]+ | \( [^()]* \) )+ )
+            (?P<artists> (?: [^()]++ | \( [^()]*+ \) )+ )
         \)'
-        (?:, \s* titelextra \s* = \s* '(?P<title_extra>[^']*') )? \s*
+        (?:, \s* titelextra \s* = \s* '(?P<title_extra>[^']*)' )? \s*
     }
     """,
     re.VERBOSE,
@@ -122,19 +118,7 @@ class WikiModule(Wiki):
         }
         for line in revision.split("\n"):
             if match := DATA_LINE.match(line.replace("\\", "")):
-                row: Row = match.groupdict()
-                for index, position in enumerate(
-                    str(row.pop("positions")).split(",")
-                ):
-                    number = int(position.strip())
-                    if number > 0:
-                        row[f"{int(self.first_year) + index}"] = number
-
-                row["artist"] = str(row["artists"]).replace(" ; ", " & ")
-                row["artists_wd"] = ",".join(
-                    "Q" + artist.strip("Q' ")
-                    for artist in str(row["artists_wd"]).split(",")
-                )
+                row: Row = self._cleanup(match.groupdict())
                 try:
                     best_key, position = self._read_row(row, fields)
                     if best_key is None:
@@ -143,6 +127,19 @@ class WikiModule(Wiki):
                     raise KeyError(f"Could not parse row: {row}") from error
             else:
                 LOGGER.debug("Could not extract data from line: %s", line)
+
+    def _cleanup(self, row: Row) -> Row:
+        for index, pos in enumerate(str(row.pop("positions")).split(",")):
+            number = int(pos.strip())
+            if number > 0:
+                row[f"{int(self.first_year) + index}"] = number
+
+        row["artist"] = str(row["artists"]).replace(" ; ", " & ")
+        row["artists_wd"] = ",".join(
+            "Q" + artist.strip("Q' ")
+            for artist in str(row["artists_wd"]).split(",")
+        )
+        return row
 
     @override
     def _find_keys(
