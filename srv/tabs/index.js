@@ -167,15 +167,15 @@ export default class Tabs {
         if (activeItem.empty()) {
             return;
         }
+        activeItem.node().scrollIntoView({
+            behavior: "instant",
+            container: "nearest",
+            inline: "center",
+        });
         const active = activeItem.datum();
         const activeTab = this.tabs.get(active);
         const content = this.container.select(activeTab.container);
         if (scroll) {
-            activeItem.node().scrollIntoView({
-                behavior: "instant",
-                container: "nearest",
-                inline: "center",
-            });
             this.updateVisible(content, active);
         }
         if (activeTab.activate) {
